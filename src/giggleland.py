@@ -10,7 +10,7 @@ from ui_screens import start_screen, game_over_screen
 
 from player import Player
 from score import Score
-from levels import level_1, level_2
+from levels import load_level
 
 # Set up the display
 WIDTH = 800
@@ -146,15 +146,6 @@ def draw_objects(screen, level_data, scroll_offset):
     # Draw the goal object
     level_data['goal'].draw(screen, scroll_offset)
 
-def load_level(level_number):
-    if level_number == 1:
-        return level_1.level_data
-    elif level_number == 2:
-        return level_2.level_data
-    # Add more levels here
-    else:
-        return None  # No more levels available
-
 
 def player_lost(player):
     if player.y > HEIGHT:
@@ -170,13 +161,8 @@ def player_lost(player):
 
 
 
-def run_game(score):
+def run_game(score, level_data, player):
     global screen
-
-    level_data = load_level(score.level)
-
-    if level_data is None:
-        return False
 
     # Initialize Pygame if not already initialized
     if not pygame.get_init():
@@ -186,9 +172,10 @@ def run_game(score):
     pygame.display.set_caption('GiggleLand')
 
     clock = pygame.time.Clock()
-    player = Player(level_data['start_x'], level_data['start_y'])
 
     lost = False
+
+    print("Starting run_game loop")
 
     # Game loop
     while not lost:
@@ -215,7 +202,7 @@ def run_game(score):
 
         if collision_result == "game_over":
             lost = True
-            return False, player.lives  # This will signal that the game is over
+            return False, player  # This will signal that the game is over
         elif collision_result == "player_lost_life":
             player.reset()  # Reset the player's position and health
 
@@ -250,7 +237,7 @@ def run_game(score):
             print("Level completed!")
             break
 
-    return level_completed, player.lives
+    return level_completed, player
 
 
 def main():
@@ -262,27 +249,48 @@ def main():
     pygame.display.set_caption('GiggleLand')
 
     score = Score(WIDTH, current_level=1)
+    level_data = load_level(score.level)
+
+    if level_data is None:
+        print("Failed to load the first level.")
+        return
+
+    player = Player(level_data['start_x'], level_data['start_y'])
 
     # Show start screen
     if not start_screen(screen, WIDTH, HEIGHT):
         pygame.quit()
         return
 
-    while True:
-        level_completed, remaining_lives = run_game(score)
+    print("Starting main game loop")
+    running = True
+
+    while running:
+        level_completed, player = run_game(score, level_data, player)
 
         if level_completed:
             score.increase_level()
-        else:
-            if remaining_lives <= 0:
-                if not game_over_screen(screen, WIDTH, HEIGHT):  # Show game over screen
-                    pygame.quit()
-                    break
-                score.reset()  # Reset the score and start from level 1
-                score.level = 1
+            level_data = load_level(score.level)
+            if level_data is not None:  # Check if there are no more levels available
+                # Update the player's position to the new level's starting position
+                player.update_start_position(level_data['start_x'], level_data['start_y'])
             else:
-                break
+                break  # Exit the loop if all levels are completed
+        else:
+            if player.lives <= 0:
+                # Display the game over screen and wait for the user's choice
+                restart = game_over_screen(screen, WIDTH, HEIGHT)
+                if restart:
+                    score.reset()  # Reset the score and start from level 1
+                    level_data = load_level(score.level)
+                    player.reset(reset_lives=True) # Reset the player's lives and position
+                else:
+                    break # Exit the loop if the game is quit or all levels are completed
+            else:
+                # If the player has lives left, simply restart the current level
+                level_data = load_level(score.level)
 
+    pygame.quit()
     print("Thanks for playing!")
 
 

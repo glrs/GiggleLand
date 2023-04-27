@@ -52,12 +52,18 @@ class Player:
             return True  # Return True if the player's health is depleted
         return False
 
-    def reset(self):
+    def reset(self, reset_lives=False):
         self.x = self.start_x
         self.y = self.start_y
         self.health = self.max_health  # Reset health to full
         self.jumping = False
         self.gravity = 0
+        if reset_lives:
+            self.lives = 3
 
-
+    def update_start_position(self, x, y):
+        self.start_x = x
+        self.start_y = y
+        self.x = x
+        self.y = y
 

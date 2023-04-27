@@ -27,3 +27,12 @@ level_data = {
     'start_y': 200,
 }
 
+def reset_level_data():
+    # Reset gigglestones, enemies, and any other level-specific data here
+    # For example:
+    level_data['gigglestones'] = [
+        Gigglestone(150, 450, 10),
+        Gigglestone(400, 350, 10),
+    ]
+
+    return level_data
