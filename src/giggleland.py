@@ -175,6 +175,10 @@ def player_lost(player):
     return False
 
 
+def player_init(level_data):
+    return Player(level_data['start_x'], level_data['start_y'])
+
+
 
 def run_game(score, level_data, player):
     global screen
@@ -270,13 +274,14 @@ def main():
     pygame.display.set_caption('GiggleLand')
 
     score = Score(WIDTH, current_level=1)
-    level_data = load_level(score.level)
+    level = load_level(score.level)
+    level_data = level.level_data
 
     if level_data is None:
         print("Failed to load the first level.")
         return
 
-    player = Player(level_data['start_x'], level_data['start_y'])
+    player = player_init(level_data)
 
     # Show start screen
     if not start_screen(screen, WIDTH, HEIGHT):
@@ -291,10 +296,13 @@ def main():
 
         if level_completed:
             score.increase_level()
-            level_data = load_level(score.level)
-            if level_data is not None:  # Check if there are no more levels available
+            level = load_level(score.level)
+
+            if level: # Check if there are no more levels available
+                level_data = level.level_data
+
                 # Update the player's position to the new level's starting position
-                player.update_start_position(level_data['start_x'], level_data['start_y'])
+                player.update_start_position(level.level_data['start_x'], level.level_data['start_y'])
             else:
                 break  # Exit the loop if all levels are completed
         else:
@@ -303,13 +311,19 @@ def main():
                 restart = game_over_screen(screen, WIDTH, HEIGHT)
                 if restart:
                     score.reset()  # Reset the score and start from level 1
-                    level_data = load_level(score.level)
-                    player.reset(reset_lives=True) # Reset the player's lives and position
+                    level = load_level(score.level)
+                    level_data = level.level_data if level else None
+
+                    # Reset the player's lives and position
+                    # player.reset(reset_lives=True, start_x=level_data['start_x'], start_y=level_data['start_y'])
+                    del player
+                    player = player_init(level_data)
                 else:
                     break # Exit the loop if the game is quit or all levels are completed
             else:
                 # If the player has lives left, simply restart the current level
-                level_data = load_level(score.level)
+                level_data = level.reset()
+                # player.reset() # Reseting player when health is 0 is currently handled by player.take_damage()
 
     pygame.quit()
     print("Thanks for playing!")
