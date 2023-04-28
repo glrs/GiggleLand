@@ -103,6 +103,8 @@ def handle_key_presses(player, keys):
         if player.velocity > player.max_velocity:
             player.velocity = player.max_velocity
         player.x -= player.velocity  # Move left by subtracting velocity
+        if player.x < 0:  # Prevent the player from moving past the left edge of the level
+            player.x = 0
     elif keys[pygame.K_RIGHT]:
         if player.direction == "left":
             player.direction = "right"
@@ -111,6 +113,8 @@ def handle_key_presses(player, keys):
         if player.velocity > player.max_velocity:
             player.velocity = player.max_velocity
         player.x += player.velocity  # Move right by adding velocity
+        # if player.x > level_data['level_width'] - player.width:  # Prevent the player from moving past the right edge of the level
+        #     player.x = level_data['level_width'] - player.width
     else:
         # Slow down the player when no movement key is pressed
         if player.velocity > player.acceleration:
@@ -128,23 +132,34 @@ def handle_key_presses(player, keys):
         player.crouch(False)
 
 
-def draw_objects(screen, level_data, scroll_offset):
+def draw_objects(screen, level_data, player, scroll_y_offset):
     screen.fill((0, 0, 255))  # Fill the screen with a blue background
+
+    # Calculate the horizontal scroll offset based on the player's position
+    screen_width = screen.get_width()
+    half_screen_width = screen_width // 2
+    scroll_x_offset = player.x - half_screen_width
+
+    # Clamp the horizontal scroll offset to the level's edges
+    if scroll_x_offset < 0:
+        scroll_x_offset = 0
+    elif scroll_x_offset > level_data['level_width'] - screen_width:
+        scroll_x_offset = level_data['level_width'] - screen_width
 
     # Draw platforms
     for platform in level_data['platforms']:
-        platform.draw(screen, scroll_offset)
+        platform.draw(screen, scroll_x_offset, scroll_y_offset)
 
     # Draw gigglestones
     for gigglestone in level_data['gigglestones']:
-        gigglestone.draw(screen, scroll_offset)
+        gigglestone.draw(screen, scroll_x_offset, scroll_y_offset)
 
     # Draw spikes
     for spike in level_data['spikes']:
-        spike.draw(screen, scroll_offset)
+        spike.draw(screen, scroll_x_offset, scroll_y_offset)
 
     # Draw the goal object
-    level_data['goal'].draw(screen, scroll_offset)
+    level_data['goal'].draw(screen, scroll_x_offset, scroll_y_offset)
 
 
 def player_lost(player):
@@ -209,21 +224,27 @@ def run_game(score, level_data, player):
         # Decrease the damage cooldown value
         player.damage_cooldown -= 1
 
-        # Update the scroll offset
+        # Update the scroll_x_offset based on player's x position
+        scroll_x_threshold = WIDTH // 2  # Change the threshold to half the screen width
+        if player.x - level_data['scroll_x_offset'] < scroll_x_threshold:
+            level_data['scroll_x_offset'] = max(player.x - scroll_x_threshold, 0)
+        elif player.x - level_data['scroll_x_offset'] > WIDTH - scroll_x_threshold:
+            level_data['scroll_x_offset'] = min(player.x - (WIDTH - scroll_x_threshold), level_data['level_width'] - WIDTH)
+
+        # Update the scroll y offset
         scroll_threshold = HEIGHT // 3  # Change the threshold to 1/3 of the screen height
         # scroll_speed = 5  # Adjust this value to control the scrolling speed
-
-        if player.y - level_data['scroll_offset'] < scroll_threshold:
-            level_data['scroll_offset'] = max(player.y - scroll_threshold, 0)
-        elif player.y - level_data['scroll_offset'] > HEIGHT - scroll_threshold:
-            level_data['scroll_offset'] = min(player.y - (HEIGHT - scroll_threshold), level_data['level_height'] - HEIGHT)
+        if player.y - level_data['scroll_y_offset'] < scroll_threshold:
+            level_data['scroll_y_offset'] = max(player.y - scroll_threshold, 0)
+        elif player.y - level_data['scroll_y_offset'] > HEIGHT - scroll_threshold:
+            level_data['scroll_y_offset'] = min(player.y - (HEIGHT - scroll_threshold), level_data['level_height'] - HEIGHT)
 
 
         # Draw game objects
-        draw_objects(screen, level_data, level_data['scroll_offset'])
+        draw_objects(screen, level_data, player, level_data['scroll_y_offset'])
 
         # Draw the player
-        player.draw(screen, level_data['scroll_offset'])
+        player.draw(screen, level_data['scroll_x_offset'], level_data['scroll_y_offset'])
 
         # Draw the score
         score.draw(screen, player)

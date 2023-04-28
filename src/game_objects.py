@@ -7,9 +7,9 @@ class Gigglestone:
         self.radius = radius
         self.collected = False
 
-    def draw(self, screen, scroll_offset):
+    def draw(self, screen, scroll_x_offset, scroll_y_offset):
         if not self.collected:
-            pygame.draw.circle(screen, (255, 255, 0), (self.x, self.y - scroll_offset), self.radius)
+            pygame.draw.circle(screen, (255, 255, 0), (self.x - scroll_x_offset, self.y - scroll_y_offset), self.radius)
 
     def get_rect(self):
         return pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius * 2, self.radius * 2)
@@ -23,8 +23,8 @@ class Spike:
         self.width = width
         self.height = height
 
-    def draw(self, screen, scroll_offset):
-        pygame.draw.rect(screen, (255, 0, 255), (self.x, self.y - scroll_offset, self.width, self.height))
+    def draw(self, screen, scroll_x_offset, scroll_y_offset):
+        pygame.draw.rect(screen, (255, 0, 255), (self.x - scroll_x_offset, self.y - scroll_y_offset, self.width, self.height))
 
     def get_rect(self):
         return pygame.Rect(self.x, self.y, self.width, self.height)
@@ -37,8 +37,8 @@ class Goal:
         self.width = 32
         self.height = 32
 
-    def draw(self, screen, scroll_offset):
-        pygame.draw.rect(screen, (255, 255, 0), (self.x, self.y - scroll_offset, self.width, self.height))
+    def draw(self, screen, scroll_x_offset, scroll_y_offset):
+        pygame.draw.rect(screen, (255, 255, 0), (self.x - scroll_x_offset, self.y - scroll_y_offset, self.width, self.height))
 
     def get_rect(self):
         return pygame.Rect(self.x, self.y, self.width, self.height)

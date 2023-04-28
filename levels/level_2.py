@@ -21,8 +21,10 @@ level_data = {
         Spike(450, 350, 20, 20),
     ],
     'level_height': 1000,
+    'level_width': 2000,
     'goal': Goal(750, 250),
-    'scroll_offset': 0,
+    'scroll_x_offset': 0,
+    'scroll_y_offset': 0,
     'start_x': 150,
     'start_y': 200,
 }
