@@ -22,7 +22,7 @@ class Spike:
         self.y = y
         self.width = width
         self.height = height
-        self.image = pygame.image.load("/home/anastasios/Documents/git/GiggleLand/assets/four_conjoined_spikes.png")
+        self.image = pygame.image.load("assets/four_conjoined_spikes.png")
 
     def draw(self, screen, scroll_x_offset, scroll_y_offset):
         # pygame.draw.rect(screen, (255, 0, 255), (self.x - scroll_x_offset, self.y - scroll_y_offset, self.width, self.height))
