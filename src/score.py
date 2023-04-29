@@ -7,6 +7,10 @@ class Score:
         self.level = current_level
         self.collected_percentage = 0
 
+        # Images for the HUD - Gigglestone
+        self.gigglestone_image = pygame.image.load('assets/rsz_golden_gigglestone.png').convert_alpha()
+        self.gigglestone_image = pygame.transform.scale(self.gigglestone_image, (30, 30))
+
         # Images for the HUD - Lives
         self.heart_image = pygame.image.load("assets/HUD/heart.png")
         self.heart_image = pygame.transform.scale(self.heart_image, (25, 25))
@@ -28,11 +32,18 @@ class Score:
 
     def draw(self, screen, player):
         font = pygame.font.Font(None, 36)
-        score_text = font.render(f"Score: {self.score}", True, (255, 255, 255))
+        # score_text = font.render(f"Score: {self.score}", True, (255, 255, 255))
         level_text = font.render(f"Level: {self.level}", True, (255, 255, 255))
         # Draw player's lives and health
         # lives_text = font.render(f"Lives: {player.lives}", True, (255, 255, 255))
         # health_text = font.render(f"Health: {player.health}", True, (255, 255, 255))
+
+        # Position the score text
+        score_text = font.render(f'x {self.score}', True, (255, 255, 255))
+        score_text_rect = score_text.get_rect()
+        score_text_rect.centery = self.gigglestone_image.get_rect().centery
+        screen.blit(self.gigglestone_image, (8, 5))
+        screen.blit(score_text, (self.gigglestone_image.get_width() + 10, score_text_rect.y + 5))
 
         # Draw lives as hearts
         for i in range(player.lives):
@@ -49,7 +60,7 @@ class Score:
         health_indicator = pygame.transform.scale(self.health_img, (health_width, self.health_img.get_height()))
         screen.blit(health_indicator, (health_bar_x + 14, health_bar_y))
 
-        screen.blit(score_text, (10, 10))
+        # screen.blit(score_text, (10, 10))
         # screen.blit(lives_text, (10, 40))
         # screen.blit(health_text, (10, 70))
         screen.blit(level_text, (self.WIDTH - 150, 10))

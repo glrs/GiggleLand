@@ -13,8 +13,8 @@ level_data = {
         Platform(350, 400, 150, 20),
     ],
     'gigglestones': [
-        Gigglestone(150, 450, 10),
-        Gigglestone(400, 350, 10),
+        Gigglestone(150, 450, 20),
+        Gigglestone(400, 350, 20),
     ],
     'spikes': [
         Spike(200, 490, 40, 15),
