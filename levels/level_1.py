@@ -61,6 +61,16 @@ def build_level_data():
             'sun_gloom': (162, 136, 173),
             'sun_joy': (255, 236, 150),
         },
+        'platform_style': {
+            'top_gloom': (139, 126, 161),
+            'top_joy': (255, 128, 188),
+            'body_gloom': (94, 78, 117),
+            'body_joy': (255, 201, 126),
+            'trim_gloom': (196, 188, 217),
+            'trim_joy': (255, 248, 250),
+            'detail': 'sprinkles',
+            'detail_palette': [(255, 236, 142), (125, 228, 255), (255, 162, 210)],
+        },
         'decorations': [
             {'type': 'lollipop_tree', 'x': 110, 'y': 540, 'height': 120, 'color': (255, 102, 166)},
             {'type': 'gumdrop', 'x': 255, 'y': 545, 'size': 30, 'color': (166, 110, 255)},
