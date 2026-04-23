@@ -74,7 +74,7 @@ def build_level_data():
         'scroll_x_offset': 0,
         'scroll_y_offset': 0,
         'start_x': 100,
-        'start_y': 430,
+        'start_y': 476,
     }
 
 
