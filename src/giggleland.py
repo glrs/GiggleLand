@@ -14,6 +14,7 @@ from ui_screens import (
     start_screen,
 )
 from player import Player
+from save_data import clear_save_data, has_saved_progress, load_save_data, unlock_level
 from score import Score
 from levels import load_level
 
@@ -47,6 +48,30 @@ def all_gigglestones_collected(level_data):
 
 def get_restoration_ratio(score):
     return clamp(score.visual_collected_percentage / 100, 0, 1)
+
+
+def get_available_saved_level():
+    saved_level = max(1, load_save_data().get('unlocked_level', 1))
+    while saved_level > 1 and load_level(saved_level) is None:
+        saved_level -= 1
+    return saved_level
+
+
+def build_game_state(start_level):
+    playable_level = max(1, start_level)
+    level = load_level(playable_level)
+    while level is None and playable_level > 1:
+        playable_level -= 1
+        level = load_level(playable_level)
+
+    if level is None:
+        return None, None, None
+
+    score = Score(WIDTH, current_level=playable_level)
+    level_data = level.level_data
+    reset_progress_for_level(score, level_data)
+    player = player_init(level_data)
+    return score, level, player
 
 
 def draw_theme_background(screen, level_data, restoration_ratio):
@@ -240,8 +265,8 @@ def check_collisions(player, level_data, prev_x, prev_y, score):
             player_lost_life = player.take_damage(1)
             if player_lost_life:
                 if player.lives <= 0:
-                    return "game_over"
-                return "player_lost_life"
+                    return 'game_over'
+                return 'player_lost_life'
 
     for gigglestone in level_data['gigglestones']:
         if player_rect.colliderect(gigglestone.get_rect()) and not gigglestone.collected:
@@ -300,13 +325,13 @@ def update_bully(player, level_data):
         if all_gigglestones_collected(level_data):
             bully.redeem()
             player.horizontal_velocity = 0
-            return "bully_redeemed"
+            return 'bully_redeemed'
 
         player_lost_life = player.take_damage(1)
         if player_lost_life:
             if player.lives <= 0:
-                return "game_over"
-            return "player_lost_life"
+                return 'game_over'
+            return 'player_lost_life'
 
     return None
 
@@ -409,20 +434,20 @@ def run_game(score, level_data, player):
         lost = player_lost(player)
 
         bully_result = update_bully(player, level_data)
-        if bully_result == "game_over":
+        if bully_result == 'game_over':
             return False, player
-        if bully_result == "player_lost_life":
+        if bully_result == 'player_lost_life':
             player.reset()
-        if bully_result == "bully_redeemed" and not redeem_dialogue_shown:
+        if bully_result == 'bully_redeemed' and not redeem_dialogue_shown:
             bully = level_data.get('bully')
             pending_redeem_dialogue = level_data.get('redeem_dialogue')
-            pending_redeem_title = f"{bully.name} brightens" if bully is not None else "The gloom softens"
+            pending_redeem_title = f"{bully.name} brightens" if bully is not None else 'The gloom softens'
             redeem_dialogue_shown = True
 
         collision_result = check_collisions(player, level_data, prev_x, prev_y, score)
-        if collision_result == "game_over":
+        if collision_result == 'game_over':
             return False, player
-        if collision_result == "player_lost_life":
+        if collision_result == 'player_lost_life':
             player.reset()
 
         if player.damage_cooldown > 0:
@@ -451,8 +476,8 @@ def run_game(score, level_data, player):
                 HEIGHT,
                 pending_redeem_title,
                 [
-                    "The Gigglestones glow warmly.",
-                    "The gloomy spell finally loosens its grip.",
+                    'The Gigglestones glow warmly.',
+                    'The gloomy spell finally loosens its grip.',
                 ],
                 (255, 214, 141),
             )
@@ -474,21 +499,27 @@ def main():
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption('GiggleLand')
 
-    score = Score(WIDTH, current_level=1)
-    level = load_level(score.level)
+    saved_level = get_available_saved_level()
+    can_continue = has_saved_progress() and saved_level > 1
+    start_action = start_screen(screen, WIDTH, HEIGHT, can_continue=can_continue, continue_level=saved_level)
+    if start_action == 'quit':
+        pygame.quit()
+        return
 
-    if level is None:
-        print("Failed to load the first level.")
+    if start_action == 'new_game':
+        clear_save_data()
+        start_level = 1
+    else:
+        start_level = saved_level
+
+    score, level, player = build_game_state(start_level)
+    if level is None or score is None or player is None:
+        print('Failed to load the starting level.')
+        pygame.quit()
         return
 
     level_data = level.level_data
-    reset_progress_for_level(score, level_data)
-    player = player_init(level_data)
     shown_level_dialogues = set()
-
-    if not start_screen(screen, WIDTH, HEIGHT):
-        pygame.quit()
-        return
 
     running = True
     while running:
@@ -500,10 +531,15 @@ def main():
         if level_completed:
             completed_title = level_data.get('name', 'Level Complete')
             completed_text = level_data.get('complete_text', ['The world feels brighter already.'])
-
-            score.increase_level()
-            next_level = load_level(score.level)
+            completed_level_number = score.level
+            next_level_number = completed_level_number + 1
+            next_level = load_level(next_level_number)
             is_final = next_level is None
+
+            if next_level is not None:
+                unlock_level(next_level_number)
+            else:
+                unlock_level(completed_level_number)
 
             if not level_complete_screen(screen, WIDTH, HEIGHT, completed_title, completed_text, is_final=is_final):
                 break
@@ -511,6 +547,7 @@ def main():
             if is_final:
                 break
 
+            score.increase_level()
             level = next_level
             level_data = level.level_data
             reset_progress_for_level(score, level_data)
@@ -520,14 +557,11 @@ def main():
             if player.lives <= 0:
                 restart = game_over_screen(screen, WIDTH, HEIGHT)
                 if restart:
-                    score.reset()
-                    level = load_level(score.level)
-                    level_data = level.level_data if level else None
-                    if level_data is None:
+                    restart_level = get_available_saved_level() if has_saved_progress() else 1
+                    score, level, player = build_game_state(restart_level)
+                    if level is None or score is None or player is None:
                         break
-
-                    reset_progress_for_level(score, level_data)
-                    player = player_init(level_data)
+                    level_data = level.level_data
                     shown_level_dialogues.clear()
                 else:
                     break
