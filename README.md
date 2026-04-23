@@ -19,6 +19,7 @@ This repository now contains a stronger early vertical slice with:
 - a HUD with Gigglestone, heart, health bar, and joy-restoration progress
 - themed Candy Forest and Dancing Beach platform art instead of placeholder debug rectangles
 - brighter restoration ambience as the world heals during each chapter
+- lightweight save support so unlocked chapters can be continued later
 - a themed Candy Forest chapter with a redeemable Dr. Gloom helper encounter
 - a playful Dancing Beach follow-up level with its own intro beat
 
@@ -41,12 +42,21 @@ On Windows PowerShell, activate the virtual environment with:
 .\.venv\Scripts\Activate.ps1
 ```
 
+## Save Progress
+
+GiggleLand now writes a small `save_data.json` file in the repository root.
+
+- finishing a chapter unlocks the next one for future runs
+- the title screen offers `Continue` when a later chapter has been unlocked
+- pressing `N` on the title screen starts fresh from Chapter 1 and clears saved progress
+
 ## Project Structure
 
-- `src/giggleland.py`: main game loop, chapter flow, themed drawing, dialogue hooks, and gameplay rules
+- `src/giggleland.py`: main game loop, chapter flow, themed drawing, dialogue hooks, save integration, and gameplay rules
 - `src/player.py`: player state, motion tuning, and damage feedback
 - `src/game_objects.py`: Gigglestones, spikes, bully encounter logic, and the goal gate
 - `src/game_platform.py`: themed platform data and drawing
+- `src/save_data.py`: lightweight JSON save helpers for unlocked chapter progress
 - `src/score.py`: HUD rendering and restoration counters
 - `src/levels.py`: dynamic level loading and reset logic
 - `src/ui_screens.py`: start, dialogue, game-over, and level-complete screens
@@ -55,11 +65,11 @@ On Windows PowerShell, activate the virtual environment with:
 
 ## Near-Term Roadmap
 
-1. Add persistent progression/save support so chapter progress persists.
-2. Expand Dr. Gloom's helpers into more distinct miniboss personalities.
-3. Build the next themed chapter after the beach, such as the musical city.
-4. Add more bespoke art for hazards, gates, and environmental storytelling props.
-5. Deepen the restoration system so each chapter transforms more dramatically.
+1. Expand Dr. Gloom's helpers into more distinct miniboss personalities.
+2. Build the next themed chapter after the beach, such as the musical city.
+3. Add more bespoke art for hazards, gates, and environmental storytelling props.
+4. Deepen the restoration system so each chapter transforms more dramatically.
+5. Add a richer progression layer later, such as chapter-select or collectible tracking.
 
 ## Current Vertical Slice
 

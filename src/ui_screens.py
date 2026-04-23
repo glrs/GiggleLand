@@ -5,19 +5,27 @@ def get_font(size, bold=False):
     return pygame.font.SysFont('arial', size, bold=bold)
 
 
-def start_screen(screen, width, height):
+def start_screen(screen, width, height, can_continue=False, continue_level=1):
     story_lines = [
         "Dr. Gloom hid the world's laughter inside magical Gigglestones.",
         "Now GiggleLand feels washed out, wobbly, and sad.",
         "Find the stones. Share their joy. Wake the world back up.",
     ]
-    control_lines = [
-        "Left / Right: Move",
-        "Up: Jump",
-        "Down: Crouch",
-        "Enter: Begin the rescue",
-        "Escape: Leave for now",
-    ]
+
+    if can_continue:
+        control_lines = [
+            f"Enter: Continue from Chapter {continue_level}",
+            "N: Start over from Chapter 1",
+            "Escape: Leave for now",
+        ]
+    else:
+        control_lines = [
+            "Left / Right: Move",
+            "Up: Jump",
+            "Down: Crouch",
+            "Enter: Begin the rescue",
+            "Escape: Leave for now",
+        ]
 
     while True:
         draw_gradient(screen, (53, 34, 90), (255, 133, 162))
@@ -27,18 +35,22 @@ def start_screen(screen, width, height):
         draw_text(screen, "A world trying to remember how to smile", 20, (255, 223, 166), width // 2, 142)
         story_end = draw_wrapped_lines(screen, story_lines, 22, (245, 241, 255), width // 2, 198, 6, 450)
         draw_divider(screen, width // 2, max(302, story_end + 8), 400, (255, 255, 255, 45))
-        draw_text(screen, "Controls", 24, (173, 247, 209), width // 2, max(314, story_end + 18), bold=True)
-        draw_wrapped_lines(screen, control_lines, 19, (240, 240, 255), width // 2, max(346, story_end + 46), 4, 340)
+        draw_text(screen, "Controls" if not can_continue else "Journey", 24, (173, 247, 209), width // 2, max(314, story_end + 18), bold=True)
+        draw_wrapped_lines(screen, control_lines, 19, (240, 240, 255), width // 2, max(346, story_end + 46), 4, 360)
+        if can_continue:
+            draw_text(screen, "Your brightened progress is saved between runs.", 18, (255, 238, 196), width // 2, 468)
         pygame.display.flip()
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return False
+                return 'quit'
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:
-                    return True
+                    return 'continue' if can_continue else 'new_game'
+                if event.key == pygame.K_n and can_continue:
+                    return 'new_game'
                 if event.key == pygame.K_ESCAPE:
-                    return False
+                    return 'quit'
         pygame.time.wait(10)
 
 
@@ -221,7 +233,7 @@ def draw_hint_chips(surface, hints, center_x, y):
 def wrap_text(text, font, max_width):
     words = text.split()
     if not words:
-        return [""]
+        return ['']
 
     lines = []
     current_line = words[0]
@@ -242,7 +254,7 @@ def draw_wrapped_lines(surface, lines, size, color, center_x, start_y, gap, max_
     line_height = font.get_height()
 
     for line in lines:
-        if line == "":
+        if line == '':
             current_y += line_height // 2
             continue
 
