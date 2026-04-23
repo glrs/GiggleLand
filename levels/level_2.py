@@ -43,6 +43,17 @@ def build_level_data():
             'sun_gloom': (168, 174, 182),
             'sun_joy': (255, 239, 159),
         },
+        'platform_style': {
+            'top_gloom': (157, 151, 136),
+            'top_joy': (249, 214, 132),
+            'body_gloom': (115, 105, 98),
+            'body_joy': (206, 162, 96),
+            'trim_gloom': (196, 198, 203),
+            'trim_joy': (255, 249, 236),
+            'detail': 'foam',
+            'foam_gloom': (192, 194, 201),
+            'foam_joy': (255, 250, 238),
+        },
         'decorations': [
             {'type': 'palm_tree', 'x': 120, 'y': 545, 'height': 125, 'color': (100, 228, 142)},
             {'type': 'shell', 'x': 330, 'y': 548, 'size': 24, 'color': (255, 168, 151)},
