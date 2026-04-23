@@ -14,9 +14,11 @@ This repository now contains a stronger early vertical slice with:
 
 - smoother player movement with buffered jumps, coyote time, gentler acceleration, and invulnerability flicker feedback
 - platform, spike, Gigglestone, bully, and goal interactions
-- a stronger start screen, game over screen, chapter-complete presentation, and new dialogue beats
+- cleaner start, dialogue, game-over, and chapter-complete presentation with wrapped story text
 - horizontal and vertical scrolling
 - a HUD with Gigglestone, heart, health bar, and joy-restoration progress
+- themed Candy Forest and Dancing Beach platform art instead of placeholder debug rectangles
+- brighter restoration ambience as the world heals during each chapter
 - a themed Candy Forest chapter with a redeemable Dr. Gloom helper encounter
 - a playful Dancing Beach follow-up level with its own intro beat
 
@@ -44,19 +46,20 @@ On Windows PowerShell, activate the virtual environment with:
 - `src/giggleland.py`: main game loop, chapter flow, themed drawing, dialogue hooks, and gameplay rules
 - `src/player.py`: player state, motion tuning, and damage feedback
 - `src/game_objects.py`: Gigglestones, spikes, bully encounter logic, and the goal gate
-- `src/game_platform.py`: platform data and drawing
+- `src/game_platform.py`: themed platform data and drawing
 - `src/score.py`: HUD rendering and restoration counters
 - `src/levels.py`: dynamic level loading and reset logic
+- `src/ui_screens.py`: start, dialogue, game-over, and level-complete screens
 - `levels/`: level definitions and chapter data
 - `assets/`: game art and HUD art
 
 ## Near-Term Roadmap
 
-1. Replace more remaining placeholder geometry with world-specific art and shapes.
-2. Introduce more restoration effects in the world when Gigglestones are recovered.
-3. Add persistent progression/save support so chapter progress persists.
-4. Expand Dr. Gloom's helpers into more distinct miniboss personalities.
-5. Build the next themed chapter after the beach, such as the musical city.
+1. Add persistent progression/save support so chapter progress persists.
+2. Expand Dr. Gloom's helpers into more distinct miniboss personalities.
+3. Build the next themed chapter after the beach, such as the musical city.
+4. Add more bespoke art for hazards, gates, and environmental storytelling props.
+5. Deepen the restoration system so each chapter transforms more dramatically.
 
 ## Current Vertical Slice
 
