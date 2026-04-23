@@ -29,16 +29,28 @@ def start_screen(screen, width, height, can_continue=False, continue_level=1):
 
     while True:
         draw_gradient(screen, (53, 34, 90), (255, 133, 162))
-        panel_rect = pygame.Rect(width // 2 - 290, 50, 580, 500)
+        panel_rect = pygame.Rect(width // 2 - 290, 44, 580, 510)
         draw_panel(screen, panel_rect)
-        draw_text(screen, "GiggleLand", 52, (255, 247, 255), width // 2, 86, bold=True)
-        draw_text(screen, "A world trying to remember how to smile", 20, (255, 223, 166), width // 2, 142)
-        story_end = draw_wrapped_lines(screen, story_lines, 22, (245, 241, 255), width // 2, 198, 6, 450)
-        draw_divider(screen, width // 2, max(302, story_end + 8), 400, (255, 255, 255, 45))
-        draw_text(screen, "Controls" if not can_continue else "Journey", 24, (173, 247, 209), width // 2, max(314, story_end + 18), bold=True)
-        draw_wrapped_lines(screen, control_lines, 19, (240, 240, 255), width // 2, max(346, story_end + 46), 4, 360)
+        draw_text(screen, "GiggleLand", 52, (255, 247, 255), width // 2, 80, bold=True)
+        draw_text(screen, "A world trying to remember how to smile", 20, (255, 223, 166), width // 2, 136)
+
+        story_size = 21 if can_continue else 22
+        story_width = 430 if can_continue else 450
+        story_end = draw_wrapped_lines(screen, story_lines, story_size, (245, 241, 255), width // 2, 188, 5, story_width)
+
+        section_y = max(300, story_end + 8)
+        heading_y = section_y + 12
+        controls_y = heading_y + 34
+        controls_size = 17 if can_continue else 19
+
+        draw_divider(screen, width // 2, section_y, 400, (255, 255, 255, 45))
+        draw_text(screen, "Controls" if not can_continue else "Journey", 24, (173, 247, 209), width // 2, heading_y, bold=True)
+        controls_end = draw_wrapped_lines(screen, control_lines, controls_size, (240, 240, 255), width // 2, controls_y, 4, 360)
+
         if can_continue:
-            draw_text(screen, "Your brightened progress is saved between runs.", 18, (255, 238, 196), width // 2, 468)
+            note_y = min(panel_rect.bottom - 40, controls_end + 14)
+            draw_text(screen, "Your brightest chapter stays unlocked between runs.", 17, (255, 238, 196), width // 2, note_y)
+
         pygame.display.flip()
 
         for event in pygame.event.get():
