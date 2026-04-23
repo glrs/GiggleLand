@@ -39,7 +39,7 @@ class AnimationSet:
 
     def _load_frame(self, path):
         image = pygame.image.load(str(path)).convert_alpha()
-        return pygame.transform.scale(image, self.frame_size)
+        return prepare_sprite_surface(image, self.frame_size)
 
     def get_frame(self, state, animation_tick):
         frames = self.animations.get(state) or self.animations.get('idle')
@@ -269,6 +269,39 @@ class PlayerVisualController:
             pygame.draw.circle(surface, (255, 210, 120), (41, 9), 2)
 
         return surface
+
+
+def prepare_sprite_surface(image, frame_size):
+    image = remove_light_backdrop(image)
+    bounding_rect = image.get_bounding_rect(min_alpha=1)
+    if bounding_rect.width <= 0 or bounding_rect.height <= 0:
+        return pygame.transform.scale(image, frame_size)
+
+    trimmed = pygame.Surface((bounding_rect.width, bounding_rect.height), pygame.SRCALPHA)
+    trimmed.blit(image, (0, 0), bounding_rect)
+
+    frame_width, frame_height = frame_size
+    scale = min(frame_width / trimmed.get_width(), frame_height / trimmed.get_height())
+    scaled_width = max(1, int(trimmed.get_width() * scale))
+    scaled_height = max(1, int(trimmed.get_height() * scale))
+    fitted = pygame.transform.smoothscale(trimmed, (scaled_width, scaled_height))
+
+    canvas = pygame.Surface(frame_size, pygame.SRCALPHA)
+    draw_x = (frame_width - scaled_width) // 2
+    draw_y = frame_height - scaled_height
+    canvas.blit(fitted, (draw_x, draw_y))
+    return canvas
+
+
+def remove_light_backdrop(image):
+    cleaned = image.copy()
+    width, height = cleaned.get_size()
+    for x in range(width):
+        for y in range(height):
+            color = cleaned.get_at((x, y))
+            if min(color.r, color.g, color.b) > 225 and (max(color.r, color.g, color.b) - min(color.r, color.g, color.b)) < 18:
+                cleaned.set_at((x, y), pygame.Color(255, 255, 255, 0))
+    return cleaned
 
 
 def tint_surface(surface, color, amount):
