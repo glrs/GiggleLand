@@ -1,3 +1,5 @@
+import base64
+import io
 import math
 from pathlib import Path
 
@@ -33,12 +35,33 @@ class AnimationSet:
                 if single_path.exists():
                     frames.append(self._load_frame(single_path))
 
+            if not frames:
+                embedded_surface = self._load_embedded_frame(state)
+                if embedded_surface is not None:
+                    frames.append(embedded_surface)
+
             if frames:
                 animations[state] = frames
         return animations
 
     def _load_frame(self, path):
         image = pygame.image.load(str(path)).convert_alpha()
+        return prepare_sprite_surface(image, self.frame_size)
+
+    def _load_embedded_frame(self, state):
+        embedded_dir = self.base_path.parent / 'player_embedded'
+        chunk_paths = sorted(embedded_dir.glob(f'{state}_*.b64'))
+        if not chunk_paths:
+            single_chunk = embedded_dir / f'{state}.b64'
+            if single_chunk.exists():
+                chunk_paths = [single_chunk]
+
+        if not chunk_paths:
+            return None
+
+        encoded = ''.join(chunk_path.read_text() for chunk_path in chunk_paths)
+        image_bytes = base64.b64decode(encoded)
+        image = pygame.image.load(io.BytesIO(image_bytes), f'{state}.png').convert_alpha()
         return prepare_sprite_surface(image, self.frame_size)
 
     def get_frame(self, state, animation_tick):
