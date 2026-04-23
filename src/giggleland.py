@@ -495,6 +495,8 @@ def run_game(score, level_data, player):
         if player.damage_cooldown > 0:
             player.damage_cooldown -= 1
 
+        player.update_visuals()
+
         scroll_x_threshold = WIDTH // 2
         if player.x - level_data['scroll_x_offset'] < scroll_x_threshold:
             level_data['scroll_x_offset'] = max(int(player.x - scroll_x_threshold), 0)
