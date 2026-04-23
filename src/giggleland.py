@@ -195,7 +195,7 @@ def handle_events():
             sys.exit()
 
 
-def handle_key_presses(player, keys, level_width):
+def handle_key_presses(player, keys):
     move_direction = 0
     if keys[pygame.K_LEFT]:
         move_direction -= 1
@@ -212,8 +212,6 @@ def handle_key_presses(player, keys, level_width):
         player.crouch(True)
     else:
         player.crouch(False)
-
-    player.x = clamp(player.x, 0, level_width - player.width)
 
 
 def update_bully(player, level_data):
@@ -324,12 +322,13 @@ def run_game(score, level_data, player):
         handle_events()
 
         keys = pygame.key.get_pressed()
-        handle_key_presses(player, keys, level_data['level_width'])
+        handle_key_presses(player, keys)
 
         prev_x = player.x
         prev_y = player.y
 
         player.update_motion()
+        player.x = clamp(player.x, 0, level_data['level_width'] - player.width)
         lost = player_lost(player)
 
         bully_result = update_bully(player, level_data)
