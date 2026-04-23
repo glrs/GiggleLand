@@ -5,15 +5,138 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame
 
-from ui_screens import start_screen, game_over_screen
+from ui_screens import game_over_screen, level_complete_screen, start_screen
 from player import Player
 from score import Score
 from levels import load_level
 
-# Set up the display
 WIDTH = 800
 HEIGHT = 600
 FPS = 60
+
+
+def clamp(value, lower, upper):
+    return max(lower, min(value, upper))
+
+
+def interpolate_color(start_color, end_color, ratio):
+    return tuple(int(start_color[i] + (end_color[i] - start_color[i]) * ratio) for i in range(3))
+
+
+def draw_vertical_gradient(surface, top_color, bottom_color):
+    width, height = surface.get_size()
+    for y in range(height):
+        blend = y / max(height - 1, 1)
+        color = interpolate_color(top_color, bottom_color, blend)
+        pygame.draw.line(surface, color, (0, y), (width, y))
+
+
+def all_gigglestones_collected(level_data):
+    gigglestones = level_data.get('gigglestones', [])
+    if not gigglestones:
+        return True
+    return all(gigglestone.collected for gigglestone in gigglestones)
+
+
+def get_restoration_ratio(score):
+    return clamp(score.collected_percentage / 100, 0, 1)
+
+
+def draw_theme_background(screen, level_data, restoration_ratio):
+    theme = level_data.get('theme', {})
+    top_color = interpolate_color(theme.get('sky_top_gloom', (60, 72, 102)), theme.get('sky_top_joy', (116, 210, 255)), restoration_ratio)
+    bottom_color = interpolate_color(theme.get('sky_bottom_gloom', (118, 103, 124)), theme.get('sky_bottom_joy', (255, 218, 176)), restoration_ratio)
+    draw_vertical_gradient(screen, top_color, bottom_color)
+
+    sun_color = interpolate_color(theme.get('sun_gloom', (180, 178, 194)), theme.get('sun_joy', (255, 242, 166)), restoration_ratio)
+    sun_radius = int(28 + 34 * restoration_ratio)
+    pygame.draw.circle(screen, sun_color, (screen.get_width() - 110, 100), sun_radius)
+
+    overlay_alpha = int((1 - restoration_ratio) * 95)
+    if overlay_alpha > 0:
+        overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+        overlay.fill((*theme.get('mist_color', (38, 30, 58)), overlay_alpha))
+        screen.blit(overlay, (0, 0))
+
+
+def draw_decorations(screen, level_data, restoration_ratio):
+    scroll_x_offset = level_data['scroll_x_offset']
+    scroll_y_offset = level_data['scroll_y_offset']
+
+    for decoration in level_data.get('decorations', []):
+        draw_x = decoration['x'] - scroll_x_offset
+        draw_y = decoration['y'] - scroll_y_offset
+        decoration_type = decoration.get('type')
+
+        if decoration_type == 'lollipop_tree':
+            height = decoration.get('height', 100)
+            trunk_color = interpolate_color((84, 60, 76), (144, 98, 76), restoration_ratio)
+            candy_color = interpolate_color((120, 103, 131), decoration.get('color', (255, 120, 180)), restoration_ratio)
+            pygame.draw.rect(screen, trunk_color, (draw_x - 6, draw_y - height, 12, height), border_radius=6)
+            pygame.draw.circle(screen, candy_color, (draw_x, draw_y - height), 28)
+            pygame.draw.circle(screen, (255, 255, 255), (draw_x - 10, draw_y - height - 8), 6)
+            pygame.draw.circle(screen, (255, 255, 255), (draw_x + 10, draw_y - height + 8), 5)
+        elif decoration_type == 'gumdrop':
+            size = decoration.get('size', 24)
+            gumdrop_color = interpolate_color((109, 96, 126), decoration.get('color', (255, 190, 90)), restoration_ratio)
+            pygame.draw.ellipse(screen, gumdrop_color, (draw_x - size, draw_y - size, size * 2, size * 1.4))
+            pygame.draw.circle(screen, (255, 255, 255), (draw_x - size // 3, draw_y - size // 2), max(3, size // 6))
+        elif decoration_type == 'candy_cane':
+            height = decoration.get('height', 84)
+            pole_rect = pygame.Rect(draw_x - 7, draw_y - height, 14, height)
+            pygame.draw.rect(screen, (255, 255, 255), pole_rect, border_radius=7)
+            for stripe_y in range(pole_rect.top, pole_rect.bottom, 14):
+                pygame.draw.line(screen, (255, 102, 123), (pole_rect.left, stripe_y), (pole_rect.right, stripe_y + 8), 4)
+            pygame.draw.arc(screen, (255, 255, 255), pygame.Rect(draw_x - 18, draw_y - height - 10, 36, 36), 3.14, 6.28, 12)
+            pygame.draw.arc(screen, (255, 102, 123), pygame.Rect(draw_x - 18, draw_y - height - 10, 36, 36), 3.4, 5.8, 4)
+        elif decoration_type == 'palm_tree':
+            height = decoration.get('height', 110)
+            leaf_color = interpolate_color((106, 118, 110), decoration.get('color', (110, 232, 156)), restoration_ratio)
+            trunk_color = interpolate_color((95, 79, 65), (168, 126, 82), restoration_ratio)
+            pygame.draw.rect(screen, trunk_color, (draw_x - 5, draw_y - height, 10, height), border_radius=5)
+            leaf_y = draw_y - height
+            pygame.draw.line(screen, leaf_color, (draw_x, leaf_y), (draw_x - 35, leaf_y - 16), 6)
+            pygame.draw.line(screen, leaf_color, (draw_x, leaf_y), (draw_x + 35, leaf_y - 10), 6)
+            pygame.draw.line(screen, leaf_color, (draw_x, leaf_y), (draw_x - 30, leaf_y + 14), 6)
+            pygame.draw.line(screen, leaf_color, (draw_x, leaf_y), (draw_x + 28, leaf_y + 16), 6)
+        elif decoration_type == 'beach_ball':
+            size = decoration.get('size', 22)
+            pygame.draw.circle(screen, (255, 245, 255), (draw_x, draw_y - size), size)
+            pygame.draw.circle(screen, (255, 110, 124), (draw_x - 6, draw_y - size), size // 2)
+            pygame.draw.circle(screen, (255, 205, 90), (draw_x + 5, draw_y - size - 5), size // 2)
+            pygame.draw.circle(screen, (86, 210, 255), (draw_x + 5, draw_y - size + 6), size // 2)
+        elif decoration_type == 'shell':
+            size = decoration.get('size', 20)
+            shell_color = interpolate_color((145, 130, 136), decoration.get('color', (255, 190, 140)), restoration_ratio)
+            shell_rect = pygame.Rect(draw_x - size, draw_y - size, size * 2, size)
+            pygame.draw.ellipse(screen, shell_color, shell_rect)
+            for offset in range(-size + 6, size, 6):
+                pygame.draw.line(screen, (255, 250, 255), (draw_x + offset, draw_y - size + 4), (draw_x + offset // 2, draw_y), 1)
+
+
+def draw_objects(screen, level_data, score):
+    restoration_ratio = get_restoration_ratio(score)
+    scroll_x_offset = level_data['scroll_x_offset']
+    scroll_y_offset = level_data['scroll_y_offset']
+
+    draw_theme_background(screen, level_data, restoration_ratio)
+    draw_decorations(screen, level_data, restoration_ratio)
+
+    for platform in level_data['platforms']:
+        platform.draw(screen, scroll_x_offset, scroll_y_offset)
+
+    for gigglestone in level_data['gigglestones']:
+        gigglestone.draw(screen, scroll_x_offset, scroll_y_offset)
+
+    for spike in level_data['spikes']:
+        spike.draw(screen, scroll_x_offset, scroll_y_offset)
+
+    bully = level_data.get('bully')
+    if bully is not None:
+        bully.draw(screen, scroll_x_offset, scroll_y_offset, can_be_redeemed=all_gigglestones_collected(level_data))
+
+    goal_unlocked = bully is None or bully.redeemed
+    level_data['goal'].draw(screen, scroll_x_offset, scroll_y_offset, unlocked=goal_unlocked)
 
 
 def check_collisions(player, level_data, prev_x, prev_y, score):
@@ -59,10 +182,12 @@ def check_collisions(player, level_data, prev_x, prev_y, score):
     return collided
 
 
-def check_goal_collision(player, goal):
-    player_rect = player.get_rect()
-    goal_rect = goal.get_rect()
-    return player_rect.colliderect(goal_rect)
+def check_goal_collision(player, level_data):
+    bully = level_data.get('bully')
+    if bully is not None and not bully.redeemed:
+        return False
+
+    return player.get_rect().colliderect(level_data['goal'].get_rect())
 
 
 def handle_events():
@@ -72,7 +197,7 @@ def handle_events():
             sys.exit()
 
 
-def handle_key_presses(player, keys):
+def handle_key_presses(player, keys, level_width):
     if keys[pygame.K_LEFT]:
         if player.direction == "right":
             player.direction = "left"
@@ -91,6 +216,8 @@ def handle_key_presses(player, keys):
         if player.velocity > player.max_velocity:
             player.velocity = player.max_velocity
         player.x += player.velocity
+        if player.x > level_width - player.width:
+            player.x = level_width - player.width
     else:
         if player.velocity > player.acceleration:
             player.velocity -= player.acceleration
@@ -107,19 +234,26 @@ def handle_key_presses(player, keys):
         player.crouch(False)
 
 
-def draw_objects(screen, level_data, scroll_x_offset, scroll_y_offset):
-    screen.fill((0, 0, 255))
+def update_bully(player, level_data):
+    bully = level_data.get('bully')
+    if bully is None:
+        return None
 
-    for platform in level_data['platforms']:
-        platform.draw(screen, scroll_x_offset, scroll_y_offset)
+    bully.update()
+    if player.get_rect().colliderect(bully.get_rect()):
+        if bully.redeemed:
+            return None
+        if all_gigglestones_collected(level_data):
+            bully.redeem()
+            return "bully_redeemed"
 
-    for gigglestone in level_data['gigglestones']:
-        gigglestone.draw(screen, scroll_x_offset, scroll_y_offset)
+        player_lost_life = player.take_damage(1)
+        if player_lost_life:
+            if player.lives <= 0:
+                return "game_over"
+            return "player_lost_life"
 
-    for spike in level_data['spikes']:
-        spike.draw(screen, scroll_x_offset, scroll_y_offset)
-
-    level_data['goal'].draw(screen, scroll_x_offset, scroll_y_offset)
+    return None
 
 
 def player_lost(player):
@@ -129,7 +263,7 @@ def player_lost(player):
             player.reset()
             return False
         return True
-    elif player.health <= 0 and player.lives <= 0:
+    if player.health <= 0 and player.lives <= 0:
         return True
     return False
 
@@ -140,6 +274,38 @@ def player_init(level_data):
 
 def reset_progress_for_level(score, level_data):
     score.update_collected_percentage(0, len(level_data['gigglestones']))
+
+
+def draw_level_banner(screen, level_data):
+    title_font = pygame.font.Font(None, 34)
+    hint_font = pygame.font.Font(None, 26)
+
+    title = level_data.get('name', 'GiggleLand')
+    subtitle = level_data.get('subtitle', '')
+    bully = level_data.get('bully')
+
+    if bully is not None and not bully.redeemed:
+        if all_gigglestones_collected(level_data):
+            hint = f"Touch {bully.name} to share the Gigglestones' joy."
+        else:
+            hint = f"Collect every Gigglestone before facing {bully.name}."
+    else:
+        hint = level_data.get('objective_hint', 'Reach the bright gate.')
+
+    title_surface = title_font.render(title, True, (255, 255, 255))
+    subtitle_surface = hint_font.render(subtitle, True, (255, 234, 180))
+    hint_surface = hint_font.render(hint, True, (232, 246, 255))
+
+    title_box = pygame.Surface((max(title_surface.get_width(), subtitle_surface.get_width()) + 24, 62), pygame.SRCALPHA)
+    title_box.fill((28, 32, 58, 160))
+    screen.blit(title_box, (WIDTH // 2 - title_box.get_width() // 2, 10))
+    screen.blit(title_surface, (WIDTH // 2 - title_surface.get_width() // 2, 18))
+    screen.blit(subtitle_surface, (WIDTH // 2 - subtitle_surface.get_width() // 2, 42))
+
+    hint_box = pygame.Surface((hint_surface.get_width() + 28, 34), pygame.SRCALPHA)
+    hint_box.fill((23, 26, 44, 170))
+    screen.blit(hint_box, (WIDTH // 2 - hint_box.get_width() // 2, HEIGHT - 44))
+    screen.blit(hint_surface, (WIDTH // 2 - hint_surface.get_width() // 2, HEIGHT - 38))
 
 
 def run_game(score, level_data, player):
@@ -153,6 +319,7 @@ def run_game(score, level_data, player):
 
     clock = pygame.time.Clock()
     lost = False
+    level_completed = False
 
     while not lost:
         clock.tick(FPS)
@@ -160,7 +327,7 @@ def run_game(score, level_data, player):
         handle_events()
 
         keys = pygame.key.get_pressed()
-        handle_key_presses(player, keys)
+        handle_key_presses(player, keys, level_data['level_width'])
 
         prev_x = player.x
         prev_y = player.y
@@ -168,12 +335,16 @@ def run_game(score, level_data, player):
         player.y += player.gravity
         lost = player_lost(player)
 
-        collision_result = check_collisions(player, level_data, prev_x, prev_y, score)
-
-        if collision_result == "game_over":
-            lost = True
+        bully_result = update_bully(player, level_data)
+        if bully_result == "game_over":
             return False, player
-        elif collision_result == "player_lost_life":
+        if bully_result == "player_lost_life":
+            player.reset()
+
+        collision_result = check_collisions(player, level_data, prev_x, prev_y, score)
+        if collision_result == "game_over":
+            return False, player
+        if collision_result == "player_lost_life":
             player.reset()
 
         player.damage_cooldown -= 1
@@ -190,17 +361,18 @@ def run_game(score, level_data, player):
         elif player.y - level_data['scroll_y_offset'] > HEIGHT - scroll_y_threshold:
             level_data['scroll_y_offset'] = min(player.y - (HEIGHT - scroll_y_threshold), level_data['level_height'] - HEIGHT)
 
-        draw_objects(screen, level_data, level_data['scroll_x_offset'], level_data['scroll_y_offset'])
+        draw_objects(screen, level_data, score)
         player.draw(screen, level_data['scroll_x_offset'], level_data['scroll_y_offset'])
         score.draw(screen, player)
+        draw_level_banner(screen, level_data)
 
         pygame.display.flip()
 
-        if check_goal_collision(player, level_data['goal']):
-            print("Level completed!")
+        level_completed = check_goal_collision(player, level_data)
+        if level_completed:
             break
 
-    return check_goal_collision(player, level_data['goal']), player
+    return level_completed, player
 
 
 def main():
@@ -230,16 +402,24 @@ def main():
         level_completed, player = run_game(score, level_data, player)
 
         if level_completed:
-            score.increase_level()
-            level = load_level(score.level)
+            completed_title = level_data.get('name', 'Level Complete')
+            completed_text = level_data.get('complete_text', ['The world feels brighter already.'])
 
-            if level:
-                level_data = level.level_data
-                reset_progress_for_level(score, level_data)
-                player.update_start_position(level_data['start_x'], level_data['start_y'])
-                player.reset()
-            else:
+            score.increase_level()
+            next_level = load_level(score.level)
+            is_final = next_level is None
+
+            if not level_complete_screen(screen, WIDTH, HEIGHT, completed_title, completed_text, is_final=is_final):
                 break
+
+            if is_final:
+                break
+
+            level = next_level
+            level_data = level.level_data
+            reset_progress_for_level(score, level_data)
+            player.update_start_position(level_data['start_x'], level_data['start_y'])
+            player.reset()
         else:
             if player.lives <= 0:
                 restart = game_over_screen(screen, WIDTH, HEIGHT)
