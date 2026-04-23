@@ -62,9 +62,11 @@ class Bully:
         draw_x = self.x - scroll_x_offset
         draw_y = self.y - scroll_y_offset
         rect = pygame.Rect(draw_x, draw_y, self.width, self.height)
-        shadow_rect = pygame.Rect(draw_x + 6, draw_y + self.height - 10, self.width - 12, 12)
+        shadow_rect = pygame.Rect(0, 0, self.width - 12, 12)
 
-        pygame.draw.ellipse(screen, (60, 30, 80, 120), shadow_rect)
+        shadow_surface = pygame.Surface((shadow_rect.width, shadow_rect.height), pygame.SRCALPHA)
+        pygame.draw.ellipse(shadow_surface, (60, 30, 80, 120), shadow_surface.get_rect())
+        screen.blit(shadow_surface, (draw_x + 6, draw_y + self.height - 10))
 
         if not self.redeemed:
             aura_surface = pygame.Surface((self.width + 24, self.height + 24), pygame.SRCALPHA)
