@@ -23,12 +23,12 @@ def start_screen(screen, width, height):
         draw_gradient(screen, (53, 34, 90), (255, 133, 162))
         panel_rect = pygame.Rect(width // 2 - 290, 50, 580, 500)
         draw_panel(screen, panel_rect)
-        draw_text(screen, "GiggleLand", 58, (255, 247, 255), width // 2, 84, bold=True)
-        draw_text(screen, "A world trying to remember how to smile", 22, (255, 223, 166), width // 2, 146)
-        story_end = draw_wrapped_lines(screen, story_lines, 26, (245, 241, 255), width // 2, 206, 8, 450)
-        draw_divider(screen, width // 2, max(312, story_end + 12), 420, (255, 255, 255, 45))
-        draw_text(screen, "Controls", 28, (173, 247, 209), width // 2, max(326, story_end + 24), bold=True)
-        draw_wrapped_lines(screen, control_lines, 22, (240, 240, 255), width // 2, max(364, story_end + 58), 6, 360)
+        draw_text(screen, "GiggleLand", 52, (255, 247, 255), width // 2, 86, bold=True)
+        draw_text(screen, "A world trying to remember how to smile", 20, (255, 223, 166), width // 2, 142)
+        story_end = draw_wrapped_lines(screen, story_lines, 22, (245, 241, 255), width // 2, 198, 6, 450)
+        draw_divider(screen, width // 2, max(302, story_end + 8), 400, (255, 255, 255, 45))
+        draw_text(screen, "Controls", 24, (173, 247, 209), width // 2, max(314, story_end + 18), bold=True)
+        draw_wrapped_lines(screen, control_lines, 19, (240, 240, 255), width // 2, max(346, story_end + 46), 4, 340)
         pygame.display.flip()
 
         for event in pygame.event.get():
@@ -52,9 +52,9 @@ def game_over_screen(screen, width, height):
         draw_gradient(screen, (39, 30, 58), (113, 74, 117))
         panel_rect = pygame.Rect(width // 2 - 250, 118, 500, 320)
         draw_panel(screen, panel_rect, panel_color=(33, 26, 49), alpha=225)
-        draw_text(screen, "The Gloom Won This Round", 40, (255, 221, 232), width // 2, 152, bold=True)
-        draw_wrapped_lines(screen, lines, 24, (238, 234, 248), width // 2, 222, 8, 390)
-        draw_hint_chips(screen, [("Enter: try again", (173, 247, 209)), ("Escape: rest", (255, 223, 166))], width // 2, 350)
+        draw_text(screen, "The Gloom Won This Round", 34, (255, 221, 232), width // 2, 154, bold=True)
+        draw_wrapped_lines(screen, lines, 21, (238, 234, 248), width // 2, 222, 6, 380)
+        draw_hint_chips(screen, [("Enter: try again", (173, 247, 209)), ("Escape: rest", (255, 223, 166))], width // 2, 344)
         pygame.display.flip()
 
         for event in pygame.event.get():
@@ -81,14 +81,14 @@ def dialogue_sequence_screen(screen, width, height, title, dialogue_entries):
         draw_gradient(screen, (43, 46, 88), (157, 100, 175))
         panel_rect = pygame.Rect(width // 2 - 300, 82, 600, 396)
         draw_panel(screen, panel_rect, panel_color=(28, 27, 50), alpha=228)
-        draw_text(screen, title, 18, (255, 223, 166), width // 2, 116, bold=True)
-        draw_text(screen, "A gentle voice cuts through the gloom", 34, (255, 247, 225), width // 2, 144, bold=True)
+        draw_text(screen, title, 16, (255, 223, 166), width // 2, 114, bold=True)
+        draw_text(screen, "A gentle voice cuts through the gloom", 26, (255, 247, 225), width // 2, 142, bold=True)
         if speaker:
-            draw_badge(screen, speaker, accent_color, width // 2, 194)
-        draw_wrapped_lines(screen, body_lines, 24, (240, 242, 255), width // 2, 236, 8, 460)
-        draw_divider(screen, width // 2, panel_rect.bottom - 82, 420, (255, 255, 255, 55))
-        draw_text(screen, f"{index + 1}/{total_entries}", 18, (255, 223, 166), width // 2, panel_rect.bottom - 70, bold=True)
-        draw_hint_chips(screen, [("Enter: next", (190, 255, 219)), ("Escape: skip", (255, 223, 166))], width // 2, panel_rect.bottom - 40)
+            draw_badge(screen, speaker, accent_color, width // 2, 186)
+        draw_wrapped_lines(screen, body_lines, 20, (240, 242, 255), width // 2, 228, 6, 452)
+        draw_divider(screen, width // 2, panel_rect.bottom - 78, 408, (255, 255, 255, 55))
+        draw_text(screen, f"{index + 1}/{total_entries}", 16, (255, 223, 166), width // 2, panel_rect.bottom - 68, bold=True)
+        draw_hint_chips(screen, [("Enter: next", (190, 255, 219)), ("Escape: skip", (255, 223, 166))], width // 2, panel_rect.bottom - 38)
         pygame.display.flip()
 
         for event in pygame.event.get():
@@ -120,8 +120,8 @@ def redemption_moment_screen(screen, width, height, title, body_lines, accent_co
 
         panel_rect = pygame.Rect(width // 2 - 220, height // 2 - 86, 440, 172)
         draw_panel(screen, panel_rect, panel_color=(40, 34, 62), alpha=236)
-        draw_text(screen, title, 28, accent_color, width // 2, panel_rect.y + 30, bold=True)
-        draw_wrapped_lines(screen, body_lines, 22, (247, 244, 255), width // 2, panel_rect.y + 76, 6, 330)
+        draw_text(screen, title, 24, accent_color, width // 2, panel_rect.y + 30, bold=True)
+        draw_wrapped_lines(screen, body_lines, 19, (247, 244, 255), width // 2, panel_rect.y + 74, 5, 320)
         pygame.display.flip()
 
         for event in pygame.event.get():
@@ -140,13 +140,13 @@ def level_complete_screen(screen, width, height, title, body_lines, is_final=Fal
         draw_gradient(screen, (55, 86, 135), (255, 193, 110))
         panel_rect = pygame.Rect(width // 2 - 278, 104, 556, 344)
         draw_panel(screen, panel_rect, panel_color=(34, 57, 88), alpha=220)
-        draw_text(screen, heading, 42, (255, 247, 225), width // 2, 138, bold=True)
-        draw_wrapped_lines(screen, body_lines, 26, (239, 247, 255), width // 2, 216, 10, 430)
+        draw_text(screen, heading, 36, (255, 247, 225), width // 2, 140, bold=True)
+        draw_wrapped_lines(screen, body_lines, 22, (239, 247, 255), width // 2, 214, 8, 418)
         draw_hint_chips(
             screen,
             [("Enter: continue", (190, 255, 219)), ("Escape: stop here", (255, 223, 166))],
             width // 2,
-            392,
+            388,
         )
         pygame.display.flip()
 
@@ -181,14 +181,14 @@ def draw_panel(surface, rect, panel_color=(29, 31, 61), alpha=210):
 
 
 def draw_badge(surface, text, accent_color, center_x, y):
-    font = get_font(18, bold=True)
-    badge_width = font.size(text)[0] + 28
-    badge_rect = pygame.Rect(center_x - badge_width // 2, y, badge_width, 28)
+    font = get_font(15, bold=True)
+    badge_width = font.size(text)[0] + 24
+    badge_rect = pygame.Rect(center_x - badge_width // 2, y, badge_width, 24)
     badge_surface = pygame.Surface((badge_rect.width, badge_rect.height), pygame.SRCALPHA)
-    pygame.draw.rect(badge_surface, (*accent_color, 55), badge_surface.get_rect(), border_radius=16)
-    pygame.draw.rect(badge_surface, (*accent_color, 180), badge_surface.get_rect(), 1, border_radius=16)
+    pygame.draw.rect(badge_surface, (*accent_color, 55), badge_surface.get_rect(), border_radius=14)
+    pygame.draw.rect(badge_surface, (*accent_color, 180), badge_surface.get_rect(), 1, border_radius=14)
     surface.blit(badge_surface, badge_rect.topleft)
-    draw_text(surface, text, 18, accent_color, center_x, y + 4, bold=True)
+    draw_text(surface, text, 15, accent_color, center_x, y + 3, bold=True)
 
 
 def draw_divider(surface, center_x, y, width, color):
@@ -198,24 +198,24 @@ def draw_divider(surface, center_x, y, width, color):
 
 
 def draw_hint_chips(surface, hints, center_x, y):
-    font = get_font(18, bold=True)
+    font = get_font(15, bold=True)
     chip_specs = []
     total_width = 0
     for label, color in hints:
-        width = font.size(label)[0] + 24
+        width = font.size(label)[0] + 20
         chip_specs.append((label, color, width))
         total_width += width
-    total_width += max(0, len(chip_specs) - 1) * 12
+    total_width += max(0, len(chip_specs) - 1) * 10
 
     current_x = center_x - total_width // 2
     for label, color, chip_width in chip_specs:
-        chip_rect = pygame.Rect(current_x, y, chip_width, 28)
+        chip_rect = pygame.Rect(current_x, y, chip_width, 24)
         chip_surface = pygame.Surface((chip_rect.width, chip_rect.height), pygame.SRCALPHA)
-        pygame.draw.rect(chip_surface, (*color, 38), chip_surface.get_rect(), border_radius=15)
-        pygame.draw.rect(chip_surface, (*color, 150), chip_surface.get_rect(), 1, border_radius=15)
+        pygame.draw.rect(chip_surface, (*color, 38), chip_surface.get_rect(), border_radius=13)
+        pygame.draw.rect(chip_surface, (*color, 150), chip_surface.get_rect(), 1, border_radius=13)
         surface.blit(chip_surface, chip_rect.topleft)
-        draw_text(surface, label, 18, color, chip_rect.centerx, chip_rect.y + 4, bold=True)
-        current_x += chip_width + 12
+        draw_text(surface, label, 15, color, chip_rect.centerx, chip_rect.y + 3, bold=True)
+        current_x += chip_width + 10
 
 
 def wrap_text(text, font, max_width):
