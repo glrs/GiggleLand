@@ -12,13 +12,13 @@ The player's job is not to destroy the world around them, but to restore it. By 
 
 This repository now contains a stronger early vertical slice with:
 
-- player movement, jumping, crouching, gravity, health, and lives
+- smoother player movement with buffered jumps, coyote time, gentler acceleration, and invulnerability flicker feedback
 - platform, spike, Gigglestone, bully, and goal interactions
-- a stronger start screen, game over screen, and chapter-complete presentation
+- a stronger start screen, game over screen, chapter-complete presentation, and new dialogue beats
 - horizontal and vertical scrolling
 - a HUD with Gigglestone, heart, health bar, and joy-restoration progress
 - a themed Candy Forest chapter with a redeemable Dr. Gloom helper encounter
-- a playful Dancing Beach follow-up level
+- a playful Dancing Beach follow-up level with its own intro beat
 
 The project is still an early foundation rather than a finished game, but it now expresses the tone and direction of GiggleLand much more clearly.
 
@@ -41,8 +41,8 @@ On Windows PowerShell, activate the virtual environment with:
 
 ## Project Structure
 
-- `src/giggleland.py`: main game loop, chapter flow, themed drawing, and gameplay rules
-- `src/player.py`: player state and movement helpers
+- `src/giggleland.py`: main game loop, chapter flow, themed drawing, dialogue hooks, and gameplay rules
+- `src/player.py`: player state, motion tuning, and damage feedback
 - `src/game_objects.py`: Gigglestones, spikes, bully encounter logic, and the goal gate
 - `src/game_platform.py`: platform data and drawing
 - `src/score.py`: HUD rendering and restoration counters
@@ -52,17 +52,18 @@ On Windows PowerShell, activate the virtual environment with:
 
 ## Near-Term Roadmap
 
-1. Improve the feel of movement, jumps, landing, and hazards.
-2. Replace more remaining placeholder geometry with world-specific art and shapes.
-3. Add dialogue and clearer story beats around Dr. Gloom and the helpers.
-4. Introduce more restoration effects in the world when Gigglestones are recovered.
-5. Add save/progression support so chapter progress persists.
+1. Replace more remaining placeholder geometry with world-specific art and shapes.
+2. Introduce more restoration effects in the world when Gigglestones are recovered.
+3. Add persistent progression/save support so chapter progress persists.
+4. Expand Dr. Gloom's helpers into more distinct miniboss personalities.
+5. Build the next themed chapter after the beach, such as the musical city.
 
 ## Current Vertical Slice
 
 The current playable direction centers on a simple restoration loop:
 
 - enter a gloomy themed area
+- learn what the area lost through a short story beat
 - recover scattered Gigglestones
 - use that restored joy to redeem a gloomy helper or unlock the path forward
 - finish the chapter with the world visibly brighter than before

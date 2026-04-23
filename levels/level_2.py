@@ -12,6 +12,24 @@ def build_level_data():
         'name': 'Dancing Beach',
         'subtitle': 'The palm trees are almost swaying again.',
         'objective_hint': 'Sweep up the last Gigglestones and sprint to the gate.',
+        'intro_dialogue': [
+            {
+                'speaker': 'Wave Whistler',
+                'accent': (123, 240, 172),
+                'lines': [
+                    'The beach used to dance all day with the tide.',
+                    'Dr. Gloom muffled the music, but the breeze still remembers the rhythm.',
+                ],
+            },
+            {
+                'speaker': 'Wave Whistler',
+                'accent': (255, 223, 166),
+                'lines': [
+                    'This chapter is gentler, but do not lose your bounce.',
+                    'Gather the last stones here and race the laughter to the finish.',
+                ],
+            },
+        ],
         'complete_text': [
             'The beach is singing with color again.',
             'This is a strong foundation for the next chapter.',
@@ -56,7 +74,7 @@ def build_level_data():
         'scroll_x_offset': 0,
         'scroll_y_offset': 0,
         'start_x': 100,
-        'start_y': 430,
+        'start_y': 476,
     }
 
 
