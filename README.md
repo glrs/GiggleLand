@@ -17,11 +17,12 @@ This repository now contains a stronger early vertical slice with:
 - cleaner start, dialogue, game-over, and chapter-complete presentation with wrapped story text
 - horizontal and vertical scrolling
 - a HUD with Gigglestone, heart, health bar, and joy-restoration progress
-- themed Candy Forest and Dancing Beach platform art instead of placeholder debug rectangles
+- themed Candy Forest, Dancing Beach, and Melody Metropolis chapter art instead of placeholder debug rectangles
 - brighter restoration ambience as the world heals during each chapter
 - lightweight save support so unlocked chapters can be continued later
 - a themed Candy Forest chapter with a redeemable Dr. Gloom helper encounter
 - a playful Dancing Beach follow-up level with its own intro beat
+- a musical-city finale with keyboard platforms, speaker-garden scenery, and a second redeemable helper encounter
 
 The project is still an early foundation rather than a finished game, but it now expresses the tone and direction of GiggleLand much more clearly.
 
@@ -65,11 +66,11 @@ GiggleLand now writes a small `save_data.json` file in the repository root.
 
 ## Near-Term Roadmap
 
-1. Expand Dr. Gloom's helpers into more distinct miniboss personalities.
-2. Build the next themed chapter after the beach, such as the musical city.
+1. Expand Dr. Gloom's helpers into more distinct miniboss personalities and visuals.
+2. Build more themed chapters beyond Melody Metropolis.
 3. Add more bespoke art for hazards, gates, and environmental storytelling props.
 4. Deepen the restoration system so each chapter transforms more dramatically.
-5. Add a richer progression layer later, such as chapter-select or collectible tracking.
+5. Add optional progression modes later, such as chapter-select or a stricter old-school restart style.
 
 ## Current Vertical Slice
 
@@ -81,4 +82,4 @@ The current playable direction centers on a simple restoration loop:
 - use that restored joy to redeem a gloomy helper or unlock the path forward
 - finish the chapter with the world visibly brighter than before
 
-That loop gives GiggleLand a real identity and is the right foundation for building future chapters such as the musical city or beach zones.
+That loop gives GiggleLand a real identity and is the right foundation for building future chapters beyond the candy, beach, and musical-city zones.

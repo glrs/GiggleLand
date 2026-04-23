@@ -144,6 +144,48 @@ def draw_decorations(screen, level_data, restoration_ratio):
             pygame.draw.ellipse(screen, shell_color, shell_rect)
             for offset in range(-size + 6, size, 6):
                 pygame.draw.line(screen, (255, 250, 255), (draw_x + offset, draw_y - size + 4), (draw_x + offset // 2, draw_y), 1)
+        elif decoration_type == 'note_lamp':
+            height = decoration.get('height', 118)
+            pole_color = interpolate_color((93, 82, 115), decoration.get('pole_color', (158, 126, 204)), restoration_ratio)
+            note_color = interpolate_color((145, 137, 165), decoration.get('color', (255, 214, 122)), restoration_ratio)
+            pygame.draw.rect(screen, pole_color, (draw_x - 5, draw_y - height, 10, height), border_radius=5)
+            pygame.draw.line(screen, note_color, (draw_x + 8, draw_y - height + 14), (draw_x + 8, draw_y - height + 54), 5)
+            pygame.draw.circle(screen, note_color, (draw_x - 4, draw_y - height + 50), 9)
+            pygame.draw.circle(screen, note_color, (draw_x + 16, draw_y - height + 38), 8)
+            pygame.draw.line(screen, note_color, (draw_x + 8, draw_y - height + 14), (draw_x + 20, draw_y - height + 20), 5)
+        elif decoration_type == 'speaker_stack':
+            width = decoration.get('width', 58)
+            height = decoration.get('height', 86)
+            body_color = interpolate_color((78, 72, 100), decoration.get('color', (132, 96, 178)), restoration_ratio)
+            cone_color = interpolate_color((122, 116, 142), decoration.get('cone_color', (255, 214, 141)), restoration_ratio)
+            trim_color = interpolate_color((166, 165, 186), (255, 247, 230), restoration_ratio)
+            body_rect = pygame.Rect(draw_x - width // 2, draw_y - height, width, height)
+            pygame.draw.rect(screen, body_color, body_rect, border_radius=12)
+            pygame.draw.rect(screen, trim_color, body_rect, 2, border_radius=12)
+            for center_y in (body_rect.y + 24, body_rect.y + height - 24):
+                pygame.draw.circle(screen, trim_color, (draw_x, center_y), 14)
+                pygame.draw.circle(screen, cone_color, (draw_x, center_y), 7)
+        elif decoration_type == 'drum_bloom':
+            size = decoration.get('size', 24)
+            drum_color = interpolate_color((122, 103, 127), decoration.get('color', (255, 132, 148)), restoration_ratio)
+            rim_color = interpolate_color((188, 180, 193), decoration.get('rim_color', (255, 242, 226)), restoration_ratio)
+            drum_rect = pygame.Rect(draw_x - size, draw_y - size, size * 2, int(size * 1.35))
+            pygame.draw.ellipse(screen, drum_color, drum_rect)
+            pygame.draw.ellipse(screen, rim_color, drum_rect, 3)
+            pygame.draw.line(screen, rim_color, (draw_x - size - 8, draw_y - size - 12), (draw_x - 4, draw_y - 4), 3)
+            pygame.draw.line(screen, rim_color, (draw_x + size + 8, draw_y - size - 10), (draw_x + 4, draw_y - 4), 3)
+        elif decoration_type == 'horn_flower':
+            height = decoration.get('height', 78)
+            stem_color = interpolate_color((90, 96, 116), decoration.get('stem_color', (92, 212, 164)), restoration_ratio)
+            bloom_color = interpolate_color((154, 144, 162), decoration.get('color', (255, 204, 94)), restoration_ratio)
+            glow_color = interpolate_color((220, 212, 224), (255, 245, 192), restoration_ratio)
+            pygame.draw.line(screen, stem_color, (draw_x, draw_y), (draw_x, draw_y - height), 6)
+            pygame.draw.line(screen, stem_color, (draw_x, draw_y - height + 22), (draw_x - 20, draw_y - height + 6), 4)
+            pygame.draw.line(screen, stem_color, (draw_x, draw_y - height + 34), (draw_x - 18, draw_y - height + 24), 4)
+            horn_rect = pygame.Rect(draw_x - 4, draw_y - height - 10, 46, 24)
+            pygame.draw.ellipse(screen, bloom_color, horn_rect)
+            pygame.draw.circle(screen, glow_color, (draw_x + 28, draw_y - height + 2), 10)
+            pygame.draw.circle(screen, bloom_color, (draw_x + 28, draw_y - height + 2), 16, 3)
 
 
 def draw_restoration_effects(screen, level_data, restoration_ratio):
