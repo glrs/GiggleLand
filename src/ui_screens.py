@@ -62,6 +62,39 @@ def game_over_screen(screen, width, height):
         pygame.time.wait(10)
 
 
+def dialogue_sequence_screen(screen, width, height, title, dialogue_entries):
+    index = 0
+    total_entries = len(dialogue_entries)
+
+    while True:
+        current_entry = dialogue_entries[index]
+        accent_color = current_entry.get('accent', (173, 247, 209))
+        body_lines = current_entry.get('lines', [])
+        speaker = current_entry.get('speaker', 'Narrator')
+
+        draw_gradient(screen, (43, 46, 88), (157, 100, 175))
+        draw_panel(screen, pygame.Rect(width // 2 - 280, 90, 560, 360), panel_color=(28, 27, 50), alpha=225)
+        draw_text(screen, title, 42, (255, 247, 225), width // 2, 120)
+        draw_text(screen, speaker, 30, accent_color, width // 2, 182)
+        draw_lines(screen, body_lines, 28, (240, 242, 255), width // 2, 235, 12)
+        draw_text(screen, f"{index + 1}/{total_entries}", 22, (255, 223, 166), width // 2, 382)
+        draw_text(screen, "Enter: next", 24, (190, 255, 219), width // 2, 410)
+        draw_text(screen, "Escape: skip", 22, (255, 223, 166), width // 2, 438)
+        pygame.display.flip()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    return False
+                if event.key == pygame.K_RETURN:
+                    index += 1
+                    if index >= total_entries:
+                        return True
+        pygame.time.wait(10)
+
+
 def level_complete_screen(screen, width, height, title, body_lines, is_final=False):
     heading = f"{title} Restored!" if not is_final else "GiggleLand Is Laughing Again"
     footer = "Press Enter to continue" if not is_final else "Press Enter to celebrate the next chapter later"
