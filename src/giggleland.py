@@ -5,7 +5,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame
 
-from ui_screens import game_over_screen, level_complete_screen, start_screen
+from ui_screens import dialogue_sequence_screen, game_over_screen, level_complete_screen, start_screen
 from player import Player
 from score import Score
 from levels import load_level
@@ -149,19 +149,17 @@ def check_collisions(player, level_data, prev_x, prev_y, score):
         if player_rect.colliderect(platform_rect):
             collided = True
             if prev_x + player.width <= platform_rect.left or prev_x >= platform_rect.right:
-                player.x = prev_x
+                player.x = float(prev_x)
+                player.horizontal_velocity = 0
             else:
-                if prev_y < platform_rect.top:
-                    player.y = platform_rect.top - player.height
-                    player.jumping = False
-                    player.gravity = 0
-                elif prev_y + player.height > platform_rect.top:
-                    player.y = platform_rect.bottom
-                    player.jumping = True
+                if prev_y + player.height <= platform_rect.top and player.vertical_velocity >= 0:
+                    player.land_on(platform_rect.top - player.height)
+                elif prev_y >= platform_rect.bottom and player.vertical_velocity < 0:
+                    player.bump_head(platform_rect.bottom)
 
     if not collided:
+        player.grounded = False
         player.jumping = True
-        player.gravity = 6
 
     for spike in level_data['spikes']:
         if player_rect.colliderect(spike.get_rect()):
@@ -198,40 +196,24 @@ def handle_events():
 
 
 def handle_key_presses(player, keys, level_width):
+    move_direction = 0
     if keys[pygame.K_LEFT]:
-        if player.direction == "right":
-            player.direction = "left"
-            player.velocity = 0
-        player.velocity += player.acceleration
-        if player.velocity > player.max_velocity:
-            player.velocity = player.max_velocity
-        player.x -= player.velocity
-        if player.x < 0:
-            player.x = 0
-    elif keys[pygame.K_RIGHT]:
-        if player.direction == "left":
-            player.direction = "right"
-            player.velocity = 0
-        player.velocity += player.acceleration
-        if player.velocity > player.max_velocity:
-            player.velocity = player.max_velocity
-        player.x += player.velocity
-        if player.x > level_width - player.width:
-            player.x = level_width - player.width
-    else:
-        if player.velocity > player.acceleration:
-            player.velocity -= player.acceleration
-        elif player.velocity < -player.acceleration:
-            player.velocity += player.acceleration
-        else:
-            player.velocity = 0
+        move_direction -= 1
+    if keys[pygame.K_RIGHT]:
+        move_direction += 1
+    player.apply_horizontal_input(move_direction)
 
-    if keys[pygame.K_UP]:
-        player.jump()
+    jump_pressed = keys[pygame.K_UP]
+    if jump_pressed and not player.jump_was_held:
+        player.queue_jump()
+    player.jump_was_held = jump_pressed
+
     if keys[pygame.K_DOWN]:
         player.crouch(True)
     else:
         player.crouch(False)
+
+    player.x = clamp(player.x, 0, level_width - player.width)
 
 
 def update_bully(player, level_data):
@@ -245,6 +227,7 @@ def update_bully(player, level_data):
             return None
         if all_gigglestones_collected(level_data):
             bully.redeem()
+            player.horizontal_velocity = 0
             return "bully_redeemed"
 
         player_lost_life = player.take_damage(1)
@@ -257,7 +240,7 @@ def update_bully(player, level_data):
 
 
 def player_lost(player):
-    if player.y > HEIGHT:
+    if player.y > HEIGHT + 120:
         player.lives -= 1
         if player.lives > 0:
             player.reset()
@@ -308,6 +291,19 @@ def draw_level_banner(screen, level_data):
     screen.blit(hint_surface, (WIDTH // 2 - hint_surface.get_width() // 2, HEIGHT - 38))
 
 
+def maybe_show_level_intro(screen, level_data, shown_level_dialogues):
+    level_name = level_data.get('name', 'GiggleLand')
+    if level_name in shown_level_dialogues:
+        return True
+
+    intro_dialogue = level_data.get('intro_dialogue')
+    shown_level_dialogues.add(level_name)
+    if not intro_dialogue:
+        return True
+
+    return dialogue_sequence_screen(screen, WIDTH, HEIGHT, level_name, intro_dialogue)
+
+
 def run_game(score, level_data, player):
     global screen
 
@@ -320,6 +316,7 @@ def run_game(score, level_data, player):
     clock = pygame.time.Clock()
     lost = False
     level_completed = False
+    redeem_dialogue_shown = False
 
     while not lost:
         clock.tick(FPS)
@@ -332,7 +329,7 @@ def run_game(score, level_data, player):
         prev_x = player.x
         prev_y = player.y
 
-        player.y += player.gravity
+        player.update_motion()
         lost = player_lost(player)
 
         bully_result = update_bully(player, level_data)
@@ -340,6 +337,11 @@ def run_game(score, level_data, player):
             return False, player
         if bully_result == "player_lost_life":
             player.reset()
+        if bully_result == "bully_redeemed" and not redeem_dialogue_shown:
+            redeem_dialogue = level_data.get('redeem_dialogue')
+            if redeem_dialogue:
+                dialogue_sequence_screen(screen, WIDTH, HEIGHT, level_data.get('name', 'GiggleLand'), redeem_dialogue)
+            redeem_dialogue_shown = True
 
         collision_result = check_collisions(player, level_data, prev_x, prev_y, score)
         if collision_result == "game_over":
@@ -347,19 +349,20 @@ def run_game(score, level_data, player):
         if collision_result == "player_lost_life":
             player.reset()
 
-        player.damage_cooldown -= 1
+        if player.damage_cooldown > 0:
+            player.damage_cooldown -= 1
 
         scroll_x_threshold = WIDTH // 2
         if player.x - level_data['scroll_x_offset'] < scroll_x_threshold:
-            level_data['scroll_x_offset'] = max(player.x - scroll_x_threshold, 0)
+            level_data['scroll_x_offset'] = max(int(player.x - scroll_x_threshold), 0)
         elif player.x - level_data['scroll_x_offset'] > WIDTH - scroll_x_threshold:
-            level_data['scroll_x_offset'] = min(player.x - (WIDTH - scroll_x_threshold), level_data['level_width'] - WIDTH)
+            level_data['scroll_x_offset'] = min(int(player.x - (WIDTH - scroll_x_threshold)), level_data['level_width'] - WIDTH)
 
         scroll_y_threshold = HEIGHT // 3
         if player.y - level_data['scroll_y_offset'] < scroll_y_threshold:
-            level_data['scroll_y_offset'] = max(player.y - scroll_y_threshold, 0)
+            level_data['scroll_y_offset'] = max(int(player.y - scroll_y_threshold), 0)
         elif player.y - level_data['scroll_y_offset'] > HEIGHT - scroll_y_threshold:
-            level_data['scroll_y_offset'] = min(player.y - (HEIGHT - scroll_y_threshold), level_data['level_height'] - HEIGHT)
+            level_data['scroll_y_offset'] = min(int(player.y - (HEIGHT - scroll_y_threshold)), level_data['level_height'] - HEIGHT)
 
         draw_objects(screen, level_data, score)
         player.draw(screen, level_data['scroll_x_offset'], level_data['scroll_y_offset'])
@@ -392,6 +395,7 @@ def main():
     level_data = level.level_data
     reset_progress_for_level(score, level_data)
     player = player_init(level_data)
+    shown_level_dialogues = set()
 
     if not start_screen(screen, WIDTH, HEIGHT):
         pygame.quit()
@@ -399,6 +403,9 @@ def main():
 
     running = True
     while running:
+        if not maybe_show_level_intro(screen, level_data, shown_level_dialogues):
+            break
+
         level_completed, player = run_game(score, level_data, player)
 
         if level_completed:
@@ -432,6 +439,7 @@ def main():
 
                     reset_progress_for_level(score, level_data)
                     player = player_init(level_data)
+                    shown_level_dialogues.clear()
                 else:
                     break
             else:
@@ -441,8 +449,8 @@ def main():
                 player.reset()
 
     pygame.quit()
-    print("Thanks for playing!")
+    print('Thanks for playing!')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
