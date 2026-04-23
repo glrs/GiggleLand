@@ -10,16 +10,17 @@ The player's job is not to destroy the world around them, but to restore it. By 
 
 ## Current Project Status
 
-This repository already contains an early playable prototype with:
+This repository now contains a stronger early vertical slice with:
 
 - player movement, jumping, crouching, gravity, health, and lives
-- platform, spike, Gigglestone, and goal collisions
-- a start screen and game over screen
+- platform, spike, Gigglestone, bully, and goal interactions
+- a stronger start screen, game over screen, and chapter-complete presentation
 - horizontal and vertical scrolling
-- a HUD with Gigglestone, heart, and health bar art
-- two prototype levels
+- a HUD with Gigglestone, heart, health bar, and joy-restoration progress
+- a themed Candy Forest chapter with a redeemable Dr. Gloom helper encounter
+- a playful Dancing Beach follow-up level
 
-The current codebase is still an early foundation rather than a finished game. The world, story, bosses, themed environments, and happiness-restoration presentation still need to be built on top of the prototype.
+The project is still an early foundation rather than a finished game, but it now expresses the tone and direction of GiggleLand much more clearly.
 
 ## Run Locally
 
@@ -40,30 +41,30 @@ On Windows PowerShell, activate the virtual environment with:
 
 ## Project Structure
 
-- `src/giggleland.py`: main game loop and gameplay flow
+- `src/giggleland.py`: main game loop, chapter flow, themed drawing, and gameplay rules
 - `src/player.py`: player state and movement helpers
-- `src/game_objects.py`: Gigglestones, spikes, and the goal object
+- `src/game_objects.py`: Gigglestones, spikes, bully encounter logic, and the goal gate
 - `src/game_platform.py`: platform data and drawing
-- `src/score.py`: HUD rendering and progression counters
+- `src/score.py`: HUD rendering and restoration counters
 - `src/levels.py`: dynamic level loading and reset logic
-- `levels/`: level definitions
+- `levels/`: level definitions and chapter data
 - `assets/`: game art and HUD art
 
 ## Near-Term Roadmap
 
-1. Stabilize the prototype so it is easy to run and extend.
-2. Improve the current platforming feel and reset flow.
-3. Build a polished first vertical slice based on the Candy Forest idea.
-4. Add clearer happiness-restoration feedback to the world and HUD.
-5. Introduce Dr. Gloom's helpers, minibosses, and chapter progression.
+1. Improve the feel of movement, jumps, landing, and hazards.
+2. Replace more remaining placeholder geometry with world-specific art and shapes.
+3. Add dialogue and clearer story beats around Dr. Gloom and the helpers.
+4. Introduce more restoration effects in the world when Gigglestones are recovered.
+5. Add save/progression support so chapter progress persists.
 
-## Vision For The First Playable Slice
+## Current Vertical Slice
 
-The strongest next milestone is a small but polished chapter where the current prototype becomes recognizably GiggleLand:
+The current playable direction centers on a simple restoration loop:
 
-- one themed level such as the Candy Forest
-- collectible Gigglestones with visible restoration feedback
-- one miniboss encounter tied to Dr. Gloom's influence
-- stronger presentation for the opening and level-complete moments
+- enter a gloomy themed area
+- recover scattered Gigglestones
+- use that restored joy to redeem a gloomy helper or unlock the path forward
+- finish the chapter with the world visibly brighter than before
 
-That gives the project a real identity while keeping the scope manageable.
+That loop gives GiggleLand a real identity and is the right foundation for building future chapters such as the musical city or beach zones.
