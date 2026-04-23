@@ -14,7 +14,7 @@ def build_level_data():
         'objective_hint': 'Sweep up the last Gigglestones and sprint to the gate.',
         'intro_dialogue': [
             {
-                'speaker': 'Wave Whistler',
+                'speaker': 'Beach Guide',
                 'accent': (123, 240, 172),
                 'lines': [
                     'The beach used to dance all day with the tide.',
@@ -22,7 +22,7 @@ def build_level_data():
                 ],
             },
             {
-                'speaker': 'Wave Whistler',
+                'speaker': 'Beach Guide',
                 'accent': (255, 223, 166),
                 'lines': [
                     'This chapter is gentler, but do not lose your bounce.',
