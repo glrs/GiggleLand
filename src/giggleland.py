@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -114,16 +115,61 @@ def draw_decorations(screen, level_data, restoration_ratio):
                 pygame.draw.line(screen, (255, 250, 255), (draw_x + offset, draw_y - size + 4), (draw_x + offset // 2, draw_y), 1)
 
 
+def draw_restoration_effects(screen, level_data, restoration_ratio):
+    if restoration_ratio <= 0:
+        return
+
+    overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+    ticks = pygame.time.get_ticks() / 220
+    scroll_x_offset = level_data['scroll_x_offset']
+    scroll_y_offset = level_data['scroll_y_offset']
+
+    sun_center = (screen.get_width() - 110, 100)
+    sun_glow_radius = int(74 + 44 * restoration_ratio + 6 * math.sin(ticks))
+    pygame.draw.circle(overlay, (255, 241, 176, int(28 + 54 * restoration_ratio)), sun_center, sun_glow_radius)
+
+    for index, decoration in enumerate(level_data.get('decorations', [])[:6]):
+        base_height = decoration.get('height', decoration.get('size', 24))
+        sparkle_x = int(decoration['x'] - scroll_x_offset + math.sin(ticks + index) * 8)
+        sparkle_y = int(decoration['y'] - scroll_y_offset - base_height + math.cos(ticks * 0.9 + index) * 6)
+
+        if sparkle_x < -20 or sparkle_x > screen.get_width() + 20:
+            continue
+        if sparkle_y < -20 or sparkle_y > screen.get_height() + 20:
+            continue
+
+        pulse = 0.5 + 0.5 * math.sin(ticks * 1.4 + index * 1.7)
+        alpha = int((18 + 78 * pulse) * restoration_ratio)
+        sparkle_arm = 4 + int(4 * restoration_ratio)
+        sparkle_color = (255, 244, 192, alpha)
+        pygame.draw.circle(overlay, sparkle_color, (sparkle_x, sparkle_y), 2 + int(2 * restoration_ratio))
+        pygame.draw.line(overlay, sparkle_color, (sparkle_x - sparkle_arm, sparkle_y), (sparkle_x + sparkle_arm, sparkle_y), 2)
+        pygame.draw.line(overlay, sparkle_color, (sparkle_x, sparkle_y - sparkle_arm), (sparkle_x, sparkle_y + sparkle_arm), 2)
+
+    if restoration_ratio >= 0.35:
+        shimmer_y = 122 + int(5 * math.sin(ticks * 0.7))
+        pygame.draw.ellipse(
+            overlay,
+            (255, 227, 170, int(16 + 32 * restoration_ratio)),
+            (48, shimmer_y, screen.get_width() - 96, 22),
+        )
+
+    screen.blit(overlay, (0, 0))
+
+
 def draw_objects(screen, level_data, score):
     restoration_ratio = get_restoration_ratio(score)
     scroll_x_offset = level_data['scroll_x_offset']
     scroll_y_offset = level_data['scroll_y_offset']
+    platform_style = level_data.get('platform_style', {})
 
     draw_theme_background(screen, level_data, restoration_ratio)
     draw_decorations(screen, level_data, restoration_ratio)
 
     for platform in level_data['platforms']:
-        platform.draw(screen, scroll_x_offset, scroll_y_offset)
+        platform.draw(screen, scroll_x_offset, scroll_y_offset, platform_style, restoration_ratio)
+
+    draw_restoration_effects(screen, level_data, restoration_ratio)
 
     for gigglestone in level_data['gigglestones']:
         gigglestone.draw(screen, scroll_x_offset, scroll_y_offset)
