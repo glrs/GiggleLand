@@ -1,5 +1,7 @@
 import pygame
 
+from character_visuals import PlayerVisualController
+
 
 class Player:
     def __init__(self, x, y):
@@ -31,22 +33,13 @@ class Player:
         self.jump_buffer_timer = 0
         self.jump_was_held = False
         self.damage_cooldown = 0
+        self.visuals = PlayerVisualController()
 
     def draw(self, screen, scroll_x_offset, scroll_y_offset):
-        if self.damage_cooldown > 0 and (self.damage_cooldown // 3) % 2 == 0:
-            return
+        self.visuals.draw(screen, self, scroll_x_offset, scroll_y_offset)
 
-        body_color = (255, 120, 140) if self.crouching else (255, 86, 114)
-        highlight_color = (255, 222, 186)
-        outline_color = (130, 26, 65)
-        draw_x = int(self.x - scroll_x_offset)
-        draw_y = int(self.y - scroll_y_offset)
-
-        pygame.draw.rect(screen, body_color, (draw_x, draw_y + 10, self.width, self.height - 10), border_radius=12)
-        pygame.draw.circle(screen, highlight_color, (draw_x + self.width // 2, draw_y + 14), 12)
-        pygame.draw.circle(screen, outline_color, (draw_x + 11, draw_y + 13), 2)
-        pygame.draw.circle(screen, outline_color, (draw_x + self.width - 11, draw_y + 13), 2)
-        pygame.draw.arc(screen, outline_color, pygame.Rect(draw_x + 8, draw_y + 13, self.width - 16, 12), 0.1, 3.0, 2)
+    def update_visuals(self):
+        self.visuals.update(self)
 
     def get_rect(self):
         return pygame.Rect(int(self.x), int(self.y), self.width, self.height)
@@ -82,17 +75,21 @@ class Player:
             self.jumping = True
             self.coyote_timer = 0
             self.jump_buffer_timer = 0
+            self.visuals.on_jump_launch()
 
         self.vertical_velocity = min(self.vertical_velocity + self.gravity_acceleration, self.max_fall_speed)
         self.x += self.horizontal_velocity
         self.y += self.vertical_velocity
 
     def land_on(self, top_y):
+        just_landed = not self.grounded
         self.y = float(top_y)
         self.vertical_velocity = 0
         self.grounded = True
         self.jumping = False
         self.coyote_timer = self.coyote_time_frames
+        if just_landed:
+            self.visuals.on_landed()
 
     def bump_head(self, new_y):
         self.y = float(new_y)
@@ -113,6 +110,7 @@ class Player:
             self.damage_cooldown = 45
             self.vertical_velocity = min(self.vertical_velocity, -5)
             self.horizontal_velocity *= -0.5
+            self.visuals.on_hurt()
 
         if self.health <= 0:
             self.lives -= 1
@@ -133,6 +131,8 @@ class Player:
         self.coyote_timer = 0
         self.jump_buffer_timer = 0
         self.jump_was_held = False
+        self.damage_cooldown = 0
+        self.visuals.reset()
 
     def update_start_position(self, x, y):
         self.start_x = float(x)
