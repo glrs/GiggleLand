@@ -142,20 +142,35 @@ def draw_objects(screen, level_data, score):
 def check_collisions(player, level_data, prev_x, prev_y, score):
     collided = False
     player_rect = player.get_rect()
+    landing_tolerance = 4
 
     for platform in level_data['platforms']:
         platform_rect = platform.get_rect()
+        horizontal_overlap = player_rect.right > platform_rect.left and player_rect.left < platform_rect.right
+        standing_on_top = (
+            horizontal_overlap
+            and player.vertical_velocity >= 0
+            and prev_y + player.height <= platform_rect.top + landing_tolerance
+            and player.y + player.height >= platform_rect.top - landing_tolerance
+        )
 
-        if player_rect.colliderect(platform_rect):
-            collided = True
-            if prev_x + player.width <= platform_rect.left or prev_x >= platform_rect.right:
-                player.x = float(prev_x)
-                player.horizontal_velocity = 0
-            else:
-                if prev_y + player.height <= platform_rect.top and player.vertical_velocity >= 0:
-                    player.land_on(platform_rect.top - player.height)
-                elif prev_y >= platform_rect.bottom and player.vertical_velocity < 0:
-                    player.bump_head(platform_rect.bottom)
+        if not player_rect.colliderect(platform_rect) and not standing_on_top:
+            continue
+
+        collided = True
+
+        if player_rect.colliderect(platform_rect) and (prev_x + player.width <= platform_rect.left or prev_x >= platform_rect.right):
+            player.x = float(prev_x)
+            player.horizontal_velocity = 0
+            player_rect = player.get_rect()
+            continue
+
+        if prev_y + player.height <= platform_rect.top + landing_tolerance and player.vertical_velocity >= 0:
+            player.land_on(platform_rect.top - player.height)
+        elif player_rect.colliderect(platform_rect) and prev_y >= platform_rect.bottom - landing_tolerance and player.vertical_velocity < 0:
+            player.bump_head(platform_rect.bottom)
+
+        player_rect = player.get_rect()
 
     if not collided:
         player.grounded = False
