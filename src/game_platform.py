@@ -55,6 +55,32 @@ class Platform:
             for offset in range(12, max(14, draw_rect.width - 8), 24):
                 radius = 6 if (offset // 24) % 2 == 0 else 4
                 pygame.draw.circle(screen, foam_color, (draw_rect.x + offset, draw_rect.y + 8), radius)
+        elif detail_mode == 'keys':
+            ivory_color = blend_color(style.get('ivory_gloom', (205, 205, 214)), style.get('ivory_joy', (255, 248, 240)), restoration_ratio)
+            ebony_color = blend_color(style.get('ebony_gloom', (77, 82, 105)), style.get('ebony_joy', (78, 47, 110)), restoration_ratio)
+            key_width = 24
+            inset_x = 10
+            white_key_height = min(draw_rect.height - 6, top_height + 10)
+            key_count = max(2, (draw_rect.width - inset_x * 2) // key_width)
+
+            for index in range(key_count):
+                key_x = draw_rect.x + inset_x + index * key_width
+                white_rect = pygame.Rect(key_x, draw_rect.y + 4, key_width - 4, white_key_height)
+                if white_rect.right > draw_rect.right - inset_x + 2:
+                    break
+                pygame.draw.rect(screen, ivory_color, white_rect, border_radius=5)
+                pygame.draw.rect(screen, trim_color, white_rect, 1, border_radius=5)
+
+            black_key_width = max(8, key_width // 2)
+            black_key_height = min(draw_rect.height - 10, top_height + 2)
+            for index in range(max(1, key_count - 1)):
+                if index % 7 in (2, 6):
+                    continue
+                black_x = draw_rect.x + inset_x + index * key_width + key_width - black_key_width // 2
+                black_rect = pygame.Rect(black_x, draw_rect.y + 4, black_key_width, black_key_height)
+                if black_rect.right > draw_rect.right - inset_x + 4:
+                    break
+                pygame.draw.rect(screen, ebony_color, black_rect, border_radius=4)
 
     def get_rect(self):
         return pygame.Rect(self.x, self.y, self.width, self.height)
