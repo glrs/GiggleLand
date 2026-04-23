@@ -7,6 +7,7 @@ class Score:
         self.score = 0
         self.level = current_level
         self.collected_percentage = 0
+        self.visual_collected_percentage = 0
 
         # Images for the HUD - Gigglestone
         self.gigglestone_image = pygame.image.load('assets/rsz_golden_gigglestone.png').convert_alpha()
@@ -31,11 +32,23 @@ class Score:
         self.score = 0
         self.level = 1
         self.collected_percentage = 0
+        self.visual_collected_percentage = 0
+
+    def snap_visual_progress(self):
+        self.visual_collected_percentage = self.collected_percentage
+
+    def tick_visual_progress(self):
+        delta = self.collected_percentage - self.visual_collected_percentage
+        if abs(delta) < 0.2:
+            self.visual_collected_percentage = self.collected_percentage
+            return
+
+        self.visual_collected_percentage += delta * 0.18
 
     def draw(self, screen, player):
         font = pygame.font.Font(None, 36)
         level_text = font.render(f"Level: {self.level}", True, (255, 255, 255))
-        restored_text = font.render(f"Joy Restored: {int(self.collected_percentage)}%", True, (255, 255, 255))
+        restored_text = font.render(f"Joy Restored: {int(self.visual_collected_percentage)}%", True, (255, 255, 255))
 
         score_text = font.render(f'x {self.score}', True, (255, 255, 255))
         score_text_rect = score_text.get_rect()
@@ -64,6 +77,7 @@ class Score:
     def update_collected_percentage(self, collected_gigglestones, total_gigglestones):
         if total_gigglestones <= 0:
             self.collected_percentage = 0
+            self.visual_collected_percentage = 0
             return
 
         self.collected_percentage = (collected_gigglestones / total_gigglestones) * 100
