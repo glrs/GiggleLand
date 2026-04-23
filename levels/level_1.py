@@ -12,6 +12,42 @@ def build_level_data():
         'name': 'Candy Forest',
         'subtitle': 'The sugar pines have forgotten how to grin.',
         'objective_hint': 'Collect every Gigglestone and reach the bright gate.',
+        'intro_dialogue': [
+            {
+                'speaker': 'Sprout Scout',
+                'accent': (173, 247, 209),
+                'lines': [
+                    'Candy Forest used to sparkle like a parade float.',
+                    'Now Grumble Kid stomps around because Dr. Gloom told him smiles are silly.',
+                ],
+            },
+            {
+                'speaker': 'Sprout Scout',
+                'accent': (255, 223, 166),
+                'lines': [
+                    'Collect every Gigglestone you can find.',
+                    'When your joy is bright enough, share it with Grumble Kid and the gate will wake up.',
+                ],
+            },
+        ],
+        'redeem_dialogue': [
+            {
+                'speaker': 'Grumble Kid',
+                'accent': (255, 214, 141),
+                'lines': [
+                    'Whoa... warm fuzzies? That is new.',
+                    'I thought being gloomy was the only way to be tough.',
+                ],
+            },
+            {
+                'speaker': 'Grumble Kid',
+                'accent': (190, 255, 219),
+                'lines': [
+                    'The gate should glow for you now.',
+                    'Go on. I am going to help the candy trees practice smiling again.',
+                ],
+            },
+        ],
         'complete_text': [
             'Candy Forest twirls back into color.',
             'Grumble Kid is laughing instead of blocking the path.',
