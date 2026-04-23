@@ -14,7 +14,7 @@ def build_level_data():
         'objective_hint': 'Collect every Gigglestone and reach the bright gate.',
         'intro_dialogue': [
             {
-                'speaker': 'Sprout Scout',
+                'speaker': 'Forest Guide',
                 'accent': (173, 247, 209),
                 'lines': [
                     'Candy Forest used to sparkle like a parade float.',
@@ -22,7 +22,7 @@ def build_level_data():
                 ],
             },
             {
-                'speaker': 'Sprout Scout',
+                'speaker': 'Forest Guide',
                 'accent': (255, 223, 166),
                 'lines': [
                     'Collect every Gigglestone you can find.',
@@ -60,6 +60,16 @@ def build_level_data():
             'mist_color': (46, 31, 70),
             'sun_gloom': (162, 136, 173),
             'sun_joy': (255, 236, 150),
+        },
+        'platform_style': {
+            'top_gloom': (139, 126, 161),
+            'top_joy': (255, 128, 188),
+            'body_gloom': (94, 78, 117),
+            'body_joy': (255, 201, 126),
+            'trim_gloom': (196, 188, 217),
+            'trim_joy': (255, 248, 250),
+            'detail': 'sprinkles',
+            'detail_palette': [(255, 236, 142), (125, 228, 255), (255, 162, 210)],
         },
         'decorations': [
             {'type': 'lollipop_tree', 'x': 110, 'y': 540, 'height': 120, 'color': (255, 102, 166)},

@@ -14,7 +14,7 @@ def build_level_data():
         'objective_hint': 'Sweep up the last Gigglestones and sprint to the gate.',
         'intro_dialogue': [
             {
-                'speaker': 'Wave Whistler',
+                'speaker': 'Beach Guide',
                 'accent': (123, 240, 172),
                 'lines': [
                     'The beach used to dance all day with the tide.',
@@ -22,7 +22,7 @@ def build_level_data():
                 ],
             },
             {
-                'speaker': 'Wave Whistler',
+                'speaker': 'Beach Guide',
                 'accent': (255, 223, 166),
                 'lines': [
                     'This chapter is gentler, but do not lose your bounce.',
@@ -42,6 +42,17 @@ def build_level_data():
             'mist_color': (31, 57, 74),
             'sun_gloom': (168, 174, 182),
             'sun_joy': (255, 239, 159),
+        },
+        'platform_style': {
+            'top_gloom': (157, 151, 136),
+            'top_joy': (249, 214, 132),
+            'body_gloom': (115, 105, 98),
+            'body_joy': (206, 162, 96),
+            'trim_gloom': (196, 198, 203),
+            'trim_joy': (255, 249, 236),
+            'detail': 'foam',
+            'foam_gloom': (192, 194, 201),
+            'foam_joy': (255, 250, 238),
         },
         'decorations': [
             {'type': 'palm_tree', 'x': 120, 'y': 545, 'height': 125, 'color': (100, 228, 142)},

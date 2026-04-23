@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -5,7 +6,13 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pygame
 
-from ui_screens import dialogue_sequence_screen, game_over_screen, level_complete_screen, start_screen
+from ui_screens import (
+    dialogue_sequence_screen,
+    game_over_screen,
+    level_complete_screen,
+    redemption_moment_screen,
+    start_screen,
+)
 from player import Player
 from score import Score
 from levels import load_level
@@ -39,7 +46,7 @@ def all_gigglestones_collected(level_data):
 
 
 def get_restoration_ratio(score):
-    return clamp(score.collected_percentage / 100, 0, 1)
+    return clamp(score.visual_collected_percentage / 100, 0, 1)
 
 
 def draw_theme_background(screen, level_data, restoration_ratio):
@@ -114,16 +121,61 @@ def draw_decorations(screen, level_data, restoration_ratio):
                 pygame.draw.line(screen, (255, 250, 255), (draw_x + offset, draw_y - size + 4), (draw_x + offset // 2, draw_y), 1)
 
 
+def draw_restoration_effects(screen, level_data, restoration_ratio):
+    if restoration_ratio <= 0:
+        return
+
+    overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+    ticks = pygame.time.get_ticks() / 220
+    scroll_x_offset = level_data['scroll_x_offset']
+    scroll_y_offset = level_data['scroll_y_offset']
+
+    sun_center = (screen.get_width() - 110, 100)
+    sun_glow_radius = int(74 + 44 * restoration_ratio + 6 * math.sin(ticks))
+    pygame.draw.circle(overlay, (255, 241, 176, int(28 + 54 * restoration_ratio)), sun_center, sun_glow_radius)
+
+    for index, decoration in enumerate(level_data.get('decorations', [])[:6]):
+        base_height = decoration.get('height', decoration.get('size', 24))
+        sparkle_x = int(decoration['x'] - scroll_x_offset + math.sin(ticks + index) * 8)
+        sparkle_y = int(decoration['y'] - scroll_y_offset - base_height + math.cos(ticks * 0.9 + index) * 6)
+
+        if sparkle_x < -20 or sparkle_x > screen.get_width() + 20:
+            continue
+        if sparkle_y < -20 or sparkle_y > screen.get_height() + 20:
+            continue
+
+        pulse = 0.5 + 0.5 * math.sin(ticks * 1.4 + index * 1.7)
+        alpha = int((18 + 78 * pulse) * restoration_ratio)
+        sparkle_arm = 4 + int(4 * restoration_ratio)
+        sparkle_color = (255, 244, 192, alpha)
+        pygame.draw.circle(overlay, sparkle_color, (sparkle_x, sparkle_y), 2 + int(2 * restoration_ratio))
+        pygame.draw.line(overlay, sparkle_color, (sparkle_x - sparkle_arm, sparkle_y), (sparkle_x + sparkle_arm, sparkle_y), 2)
+        pygame.draw.line(overlay, sparkle_color, (sparkle_x, sparkle_y - sparkle_arm), (sparkle_x, sparkle_y + sparkle_arm), 2)
+
+    if restoration_ratio >= 0.35:
+        shimmer_y = 122 + int(5 * math.sin(ticks * 0.7))
+        pygame.draw.ellipse(
+            overlay,
+            (255, 227, 170, int(16 + 32 * restoration_ratio)),
+            (48, shimmer_y, screen.get_width() - 96, 22),
+        )
+
+    screen.blit(overlay, (0, 0))
+
+
 def draw_objects(screen, level_data, score):
     restoration_ratio = get_restoration_ratio(score)
     scroll_x_offset = level_data['scroll_x_offset']
     scroll_y_offset = level_data['scroll_y_offset']
+    platform_style = level_data.get('platform_style', {})
 
     draw_theme_background(screen, level_data, restoration_ratio)
     draw_decorations(screen, level_data, restoration_ratio)
 
     for platform in level_data['platforms']:
-        platform.draw(screen, scroll_x_offset, scroll_y_offset)
+        platform.draw(screen, scroll_x_offset, scroll_y_offset, platform_style, restoration_ratio)
+
+    draw_restoration_effects(screen, level_data, restoration_ratio)
 
     for gigglestone in level_data['gigglestones']:
         gigglestone.draw(screen, scroll_x_offset, scroll_y_offset)
@@ -137,6 +189,13 @@ def draw_objects(screen, level_data, score):
 
     goal_unlocked = bully is None or bully.redeemed
     level_data['goal'].draw(screen, scroll_x_offset, scroll_y_offset, unlocked=goal_unlocked)
+
+
+def render_scene(screen, level_data, score, player):
+    draw_objects(screen, level_data, score)
+    player.draw(screen, level_data['scroll_x_offset'], level_data['scroll_y_offset'])
+    score.draw(screen, player)
+    draw_level_banner(screen, level_data)
 
 
 def check_collisions(player, level_data, prev_x, prev_y, score):
@@ -270,6 +329,7 @@ def player_init(level_data):
 
 def reset_progress_for_level(score, level_data):
     score.update_collected_percentage(0, len(level_data['gigglestones']))
+    score.snap_visual_progress()
 
 
 def draw_level_banner(screen, level_data):
@@ -330,6 +390,8 @@ def run_game(score, level_data, player):
     lost = False
     level_completed = False
     redeem_dialogue_shown = False
+    pending_redeem_dialogue = None
+    pending_redeem_title = None
 
     while not lost:
         clock.tick(FPS)
@@ -352,9 +414,9 @@ def run_game(score, level_data, player):
         if bully_result == "player_lost_life":
             player.reset()
         if bully_result == "bully_redeemed" and not redeem_dialogue_shown:
-            redeem_dialogue = level_data.get('redeem_dialogue')
-            if redeem_dialogue:
-                dialogue_sequence_screen(screen, WIDTH, HEIGHT, level_data.get('name', 'GiggleLand'), redeem_dialogue)
+            bully = level_data.get('bully')
+            pending_redeem_dialogue = level_data.get('redeem_dialogue')
+            pending_redeem_title = f"{bully.name} brightens" if bully is not None else "The gloom softens"
             redeem_dialogue_shown = True
 
         collision_result = check_collisions(player, level_data, prev_x, prev_y, score)
@@ -378,12 +440,25 @@ def run_game(score, level_data, player):
         elif player.y - level_data['scroll_y_offset'] > HEIGHT - scroll_y_threshold:
             level_data['scroll_y_offset'] = min(int(player.y - (HEIGHT - scroll_y_threshold)), level_data['level_height'] - HEIGHT)
 
-        draw_objects(screen, level_data, score)
-        player.draw(screen, level_data['scroll_x_offset'], level_data['scroll_y_offset'])
-        score.draw(screen, player)
-        draw_level_banner(screen, level_data)
-
+        score.tick_visual_progress()
+        render_scene(screen, level_data, score, player)
         pygame.display.flip()
+
+        if pending_redeem_dialogue:
+            redemption_moment_screen(
+                screen,
+                WIDTH,
+                HEIGHT,
+                pending_redeem_title,
+                [
+                    "The Gigglestones glow warmly.",
+                    "The gloomy spell finally loosens its grip.",
+                ],
+                (255, 214, 141),
+            )
+            dialogue_sequence_screen(screen, WIDTH, HEIGHT, level_data.get('name', 'GiggleLand'), pending_redeem_dialogue)
+            pending_redeem_dialogue = None
+            pending_redeem_title = None
 
         level_completed = check_goal_collision(player, level_data)
         if level_completed:
