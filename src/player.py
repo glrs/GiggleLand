@@ -12,8 +12,8 @@ class Player:
         self.width = 32
         self.height = 64
         self.original_height = 64
-        self.max_health = 5
-        self.health = 5
+        self.max_health = 6
+        self.health = 6
         self.lives = 3
         self.direction = "right"
         self.horizontal_velocity = 0.0
