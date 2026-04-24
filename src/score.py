@@ -21,7 +21,7 @@ class Score:
         self.heart_empty_image = load_image_with_fallback("heart_empty", "assets/HUD/heart.png")
         self.vial_image = load_image_with_fallback("vial_empty")
         self.gigglestone_image = load_image_with_fallback("gigglestone", "assets/rsz_golden_gigglestone.png")
-        self.vial_gigglestone_image = pygame.transform.smoothscale(self.gigglestone_image, (18, 18))
+        self.vial_gigglestone_image = pygame.transform.scale(self.gigglestone_image, (18, 18))
 
     def increase_score(self, points):
         self.score += points
@@ -54,8 +54,8 @@ class Score:
 
         self._draw_lives(screen, player, life_font)
         self._draw_health(screen, player)
-        self._draw_level_progress(screen, small_font)
         self._draw_vial(screen)
+        self._draw_level_progress(screen, small_font)
 
     def _draw_lives(self, screen, player, font):
         portrait_x = 8
@@ -63,12 +63,21 @@ class Score:
         screen.blit(self.portrait_image, (portrait_x, portrait_y))
 
         lives_text = font.render(f"x {player.lives}", True, (255, 245, 238))
-        text_y = portrait_y + (self.portrait_image.get_height() - lives_text.get_height()) // 2
-        self._blit_text_shadow(screen, lives_text, (portrait_x + self.portrait_image.get_width() + 8, text_y))
+        text_x = portrait_x + self.portrait_image.get_width() + 10
+        text_y = portrait_y + (self.portrait_image.get_height() - lives_text.get_height()) // 2 - 1
+        self._blit_text_shadow(screen, lives_text, (text_x, text_y))
 
     def _draw_health(self, screen, player):
         heart_slots = max(1, math.ceil(player.max_health / 2))
-        heart_y = 48
+        heart_y = 62
+        heart_spacing = self.heart_full_image.get_width() + 4
+        max_height = max(
+            self.heart_full_image.get_height(),
+            self.heart_half_image.get_height(),
+            self.heart_empty_image.get_height(),
+        )
+        baseline_y = heart_y + max_height
+
         for index in range(heart_slots):
             remaining = player.health - (index * 2)
             if remaining >= 2:
@@ -78,9 +87,8 @@ class Score:
             else:
                 image = self.heart_empty_image
 
-            heart_x = 10 + index * 31
-            # Empty hearts are slightly shorter, so align all states to the same baseline.
-            screen.blit(image, (heart_x, heart_y + 28 - image.get_height()))
+            heart_x = 8 + index * heart_spacing
+            screen.blit(image, (heart_x, baseline_y - image.get_height()))
 
     def _draw_level_progress(self, screen, font):
         level_text = font.render(f"Level: {self.level}", True, (255, 255, 255))
@@ -92,8 +100,8 @@ class Score:
         self._blit_text_shadow(screen, restored_text, (restored_x, 34))
 
     def _draw_vial(self, screen):
-        vial_x = max(12, self.WIDTH - self.vial_image.get_width() - 14)
-        vial_y = 64
+        vial_x = 8
+        vial_y = 94
         screen.blit(self.vial_image, (vial_x, vial_y))
 
         if self.total_gigglestones <= 0 or self.collected_gigglestones <= 0:
@@ -101,8 +109,8 @@ class Score:
 
         capacity = max(1, min(self.total_gigglestones, 6))
         collected = min(self.collected_gigglestones, capacity)
-        left_x = vial_x + 19
-        right_x = vial_x + self.vial_image.get_width() - 19
+        left_x = vial_x + 26
+        right_x = vial_x + self.vial_image.get_width() - 26
         center_y = vial_y + self.vial_image.get_height() // 2
 
         for index in range(collected):
