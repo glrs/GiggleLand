@@ -1,4 +1,8 @@
+import math
+
 import pygame
+
+from pixel_assets import load_image_with_fallback
 
 
 class Score:
@@ -8,19 +12,16 @@ class Score:
         self.level = current_level
         self.collected_percentage = 0
         self.visual_collected_percentage = 0
+        self.collected_gigglestones = 0
+        self.total_gigglestones = 0
 
-        # Images for the HUD - Gigglestone
-        self.gigglestone_image = pygame.image.load('assets/rsz_golden_gigglestone.png').convert_alpha()
-        self.gigglestone_image = pygame.transform.scale(self.gigglestone_image, (30, 30))
-
-        # Images for the HUD - Lives
-        self.heart_image = pygame.image.load("assets/HUD/heart.png")
-        self.heart_image = pygame.transform.scale(self.heart_image, (25, 25))
-
-        # Images for the HUD - Health
-        scaling_factor = 1.4
-        self.health_bar_img = scale_image(pygame.image.load('assets/HUD/health_bar_decoration.png'), scaling_factor)
-        self.health_img = scale_image(pygame.image.load('assets/HUD/health_bar.png'), scaling_factor)
+        self.portrait_image = load_image_with_fallback("portrait")
+        self.heart_full_image = load_image_with_fallback("heart_full", "assets/HUD/heart.png")
+        self.heart_half_image = load_image_with_fallback("heart_half", "assets/HUD/heart.png")
+        self.heart_empty_image = load_image_with_fallback("heart_empty", "assets/HUD/heart.png")
+        self.vial_image = load_image_with_fallback("vial_empty")
+        self.gigglestone_image = load_image_with_fallback("gigglestone", "assets/rsz_golden_gigglestone.png")
+        self.vial_gigglestone_image = pygame.transform.smoothscale(self.gigglestone_image, (18, 18))
 
     def increase_score(self, points):
         self.score += points
@@ -33,6 +34,8 @@ class Score:
         self.level = 1
         self.collected_percentage = 0
         self.visual_collected_percentage = 0
+        self.collected_gigglestones = 0
+        self.total_gigglestones = 0
 
     def snap_visual_progress(self):
         self.visual_collected_percentage = self.collected_percentage
@@ -46,45 +49,86 @@ class Score:
         self.visual_collected_percentage += delta * 0.18
 
     def draw(self, screen, player):
-        font = pygame.font.Font(None, 36)
+        life_font = pygame.font.Font(None, 34)
+        small_font = pygame.font.Font(None, 30)
+
+        self._draw_lives(screen, player, life_font)
+        self._draw_health(screen, player)
+        self._draw_level_progress(screen, small_font)
+        self._draw_vial(screen)
+
+    def _draw_lives(self, screen, player, font):
+        portrait_x = 8
+        portrait_y = 6
+        screen.blit(self.portrait_image, (portrait_x, portrait_y))
+
+        lives_text = font.render(f"x {player.lives}", True, (255, 245, 238))
+        text_y = portrait_y + (self.portrait_image.get_height() - lives_text.get_height()) // 2
+        self._blit_text_shadow(screen, lives_text, (portrait_x + self.portrait_image.get_width() + 8, text_y))
+
+    def _draw_health(self, screen, player):
+        heart_slots = max(1, math.ceil(player.max_health / 2))
+        heart_y = 48
+        for index in range(heart_slots):
+            remaining = player.health - (index * 2)
+            if remaining >= 2:
+                image = self.heart_full_image
+            elif remaining == 1:
+                image = self.heart_half_image
+            else:
+                image = self.heart_empty_image
+
+            heart_x = 10 + index * 31
+            # Empty hearts are slightly shorter, so align all states to the same baseline.
+            screen.blit(image, (heart_x, heart_y + 28 - image.get_height()))
+
+    def _draw_level_progress(self, screen, font):
         level_text = font.render(f"Level: {self.level}", True, (255, 255, 255))
         restored_text = font.render(f"Joy Restored: {int(self.visual_collected_percentage)}%", True, (255, 255, 255))
 
-        score_text = font.render(f'x {self.score}', True, (255, 255, 255))
-        score_text_rect = score_text.get_rect()
-        score_text_rect.centery = self.gigglestone_image.get_rect().centery
-        screen.blit(self.gigglestone_image, (8, 5))
-        screen.blit(score_text, (self.gigglestone_image.get_width() + 10, score_text_rect.y + 5))
-
-        for i in range(player.lives):
-            heart_x = 10 + i * (self.heart_image.get_width() + 5)
-            screen.blit(self.heart_image, (heart_x, 40))
-
-        health_bar_x = 10
-        health_bar_y = 70
-        screen.blit(self.health_bar_img, (health_bar_x, health_bar_y))
-
-        health_width = max(0, int((player.health / player.max_health) * (self.health_bar_img.get_width() - 14)))
-        if health_width > 0:
-            health_indicator = pygame.transform.scale(self.health_img, (health_width, self.health_img.get_height()))
-            screen.blit(health_indicator, (health_bar_x + 14, health_bar_y))
-
         level_x = self.WIDTH - level_text.get_width() - 10
         restored_x = self.WIDTH - restored_text.get_width() - 10
-        screen.blit(level_text, (level_x, 10))
-        screen.blit(restored_text, (restored_x, 40))
+        self._blit_text_shadow(screen, level_text, (level_x, 8))
+        self._blit_text_shadow(screen, restored_text, (restored_x, 34))
+
+    def _draw_vial(self, screen):
+        vial_x = max(12, self.WIDTH - self.vial_image.get_width() - 14)
+        vial_y = 64
+        screen.blit(self.vial_image, (vial_x, vial_y))
+
+        if self.total_gigglestones <= 0 or self.collected_gigglestones <= 0:
+            return
+
+        capacity = max(1, min(self.total_gigglestones, 6))
+        collected = min(self.collected_gigglestones, capacity)
+        left_x = vial_x + 19
+        right_x = vial_x + self.vial_image.get_width() - 19
+        center_y = vial_y + self.vial_image.get_height() // 2
+
+        for index in range(collected):
+            if capacity == 1:
+                stone_center_x = vial_x + self.vial_image.get_width() // 2
+            else:
+                progress = index / (capacity - 1)
+                stone_center_x = left_x + int((right_x - left_x) * progress)
+
+            stone_x = stone_center_x - self.vial_gigglestone_image.get_width() // 2
+            stone_y = center_y - self.vial_gigglestone_image.get_height() // 2
+            screen.blit(self.vial_gigglestone_image, (stone_x, stone_y))
+
+    def _blit_text_shadow(self, screen, text_surface, position):
+        shadow = text_surface.copy()
+        shadow.fill((35, 24, 52), special_flags=pygame.BLEND_RGBA_MULT)
+        screen.blit(shadow, (position[0] + 2, position[1] + 2))
+        screen.blit(text_surface, position)
 
     def update_collected_percentage(self, collected_gigglestones, total_gigglestones):
+        self.collected_gigglestones = collected_gigglestones
+        self.total_gigglestones = total_gigglestones
+
         if total_gigglestones <= 0:
             self.collected_percentage = 0
             self.visual_collected_percentage = 0
             return
 
         self.collected_percentage = (collected_gigglestones / total_gigglestones) * 100
-
-
-def scale_image(image, scaling_factor):
-    original_width, original_height = image.get_size()
-    new_width = int(original_width * scaling_factor)
-    new_height = int(original_height * scaling_factor)
-    return pygame.transform.scale(image, (new_width, new_height))
