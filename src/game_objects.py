@@ -1,7 +1,5 @@
 import pygame
 
-from pixel_assets import load_image_with_fallback
-
 
 class Gigglestone:
     def __init__(self, x, y, radius):
@@ -9,7 +7,7 @@ class Gigglestone:
         self.y = y
         self.radius = radius
         self.collected = False
-        self.image = load_image_with_fallback("gigglestone", "assets/rsz_golden_gigglestone.png")
+        self.image = pygame.image.load("assets/rsz_golden_gigglestone.png").convert_alpha()
         self.scaled_image = pygame.transform.scale(self.image, (radius * 2, radius * 2))
 
     def draw(self, screen, scroll_x_offset, scroll_y_offset):
