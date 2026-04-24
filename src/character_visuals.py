@@ -116,12 +116,13 @@ class PlayerVisualController:
 
     def draw(self, screen, player, scroll_x_offset, scroll_y_offset):
         sprite_surface = self.animation_set.get_frame(self.current_state, self.animation_tick)
+        using_loaded_sprite = sprite_surface is not None
         if sprite_surface is None:
             sprite_surface = self._draw_fallback_sprite(player)
         else:
             sprite_surface = sprite_surface.copy()
 
-        scale_x, scale_y, offset_x, offset_y = self._get_motion_transform(player)
+        scale_x, scale_y, offset_x, offset_y = self._get_motion_transform(player, using_loaded_sprite)
         if self.hurt_timer > 0:
             sprite_surface = tint_surface(sprite_surface, (255, 130, 145), 42)
 
@@ -170,13 +171,29 @@ class PlayerVisualController:
             return 'run'
         return 'idle'
 
-    def _get_motion_transform(self, player):
+    def _get_motion_transform(self, player, using_loaded_sprite=False):
         scale_x = 1.0
         scale_y = 1.0
         offset_x = 0
         offset_y = 0
 
         bob = math.sin(self.run_cycle_timer * 0.42)
+        if using_loaded_sprite:
+            if self.current_state == 'idle':
+                offset_y += 5
+            elif self.current_state == 'run':
+                offset_y += int(abs(bob) * 2)
+            elif self.current_state == 'jump':
+                offset_y -= 2
+            elif self.current_state == 'fall':
+                offset_y += 1
+            elif self.current_state == 'hurt':
+                offset_x += int(math.sin(self.run_cycle_timer * 1.4) * 3)
+
+            if self.jump_launch_timer > 0:
+                offset_y -= int(3 * (self.jump_launch_timer / 8))
+            return scale_x, scale_y, offset_x, offset_y
+
         if self.current_state == 'run':
             offset_y += int(abs(bob) * 2)
             scale_x += 0.02
