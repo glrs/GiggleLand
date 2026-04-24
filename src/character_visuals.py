@@ -180,7 +180,7 @@ class PlayerVisualController:
         bob = math.sin(self.run_cycle_timer * 0.42)
         if using_loaded_sprite:
             if self.current_state == 'idle':
-                offset_y += 5
+                offset_y += 8
             elif self.current_state == 'run':
                 offset_y += int(abs(bob) * 2)
             elif self.current_state == 'jump':
