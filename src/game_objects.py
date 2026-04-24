@@ -10,7 +10,7 @@ class Gigglestone:
         self.radius = radius
         self.collected = False
         self.image = load_image_with_fallback("gigglestone", "assets/rsz_golden_gigglestone.png")
-        self.scaled_image = pygame.transform.smoothscale(self.image, (radius * 2, radius * 2))
+        self.scaled_image = pygame.transform.scale(self.image, (radius * 2, radius * 2))
 
     def draw(self, screen, scroll_x_offset, scroll_y_offset):
         if not self.collected:
