@@ -13,6 +13,8 @@ The player's job is not to destroy the world around them, but to restore it. By 
 This repository now contains a stronger early vertical slice with:
 
 - smoother player movement with buffered jumps, coyote time, gentler acceleration, and invulnerability flicker feedback
+- sprite-ready player animation states for `idle`, `run`, `jump`, `fall`, `crouch`, and `hurt`
+- procedural jump stretch, landing squash, crouch compression, and hurt wobble while final art is still in progress
 - platform, spike, Gigglestone, bully, and goal interactions
 - cleaner start, dialogue, game-over, and chapter-complete presentation with wrapped story text
 - horizontal and vertical scrolling
@@ -51,10 +53,21 @@ GiggleLand now writes a small `save_data.json` file in the repository root.
 - the title screen offers `Continue` when a later chapter has been unlocked
 - pressing `N` on the title screen starts fresh from Chapter 1 and clears saved progress
 
+## Sprite Pipeline
+
+Player sprites can now be added incrementally under `assets/sprites/player/`.
+
+- supported states are `idle`, `run`, `jump`, `fall`, `crouch`, and `hurt`
+- each state can use either a single file like `jump.png` or numbered frames like `run_0.png`, `run_1.png`, and `run_2.png`
+- if a state does not have art yet, the game falls back to its built-in procedural animation for that state
+
+See `assets/sprites/README.md` for the current folder and naming convention.
+
 ## Project Structure
 
 - `src/giggleland.py`: main game loop, chapter flow, themed drawing, dialogue hooks, save integration, and gameplay rules
-- `src/player.py`: player state, motion tuning, and damage feedback
+- `src/player.py`: player state, motion tuning, and sprite-ready animation hooks
+- `src/character_visuals.py`: optional sprite loading, animation-state selection, and fallback player visuals
 - `src/game_objects.py`: Gigglestones, spikes, bully encounter logic, and the goal gate
 - `src/game_platform.py`: themed platform data and drawing
 - `src/save_data.py`: lightweight JSON save helpers for unlocked chapter progress
@@ -66,11 +79,12 @@ GiggleLand now writes a small `save_data.json` file in the repository root.
 
 ## Near-Term Roadmap
 
-1. Expand Dr. Gloom's helpers into more distinct miniboss personalities and visuals.
-2. Build more themed chapters beyond Melody Metropolis.
-3. Add more bespoke art for hazards, gates, and environmental storytelling props.
-4. Deepen the restoration system so each chapter transforms more dramatically.
-5. Add optional progression modes later, such as chapter-select or a stricter old-school restart style.
+1. Design and integrate the first real protagonist sprite sheet.
+2. Expand Dr. Gloom's helpers into more distinct miniboss personalities and visuals.
+3. Build more themed chapters beyond Melody Metropolis.
+4. Add more bespoke art for hazards, gates, and environmental storytelling props.
+5. Deepen the restoration system so each chapter transforms more dramatically.
+6. Add optional progression modes later, such as chapter-select or a stricter old-school restart style.
 
 ## Current Vertical Slice
 
