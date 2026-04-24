@@ -19,9 +19,9 @@ class Score:
         self.heart_full_image = load_image_with_fallback("heart_full", "assets/HUD/heart.png")
         self.heart_half_image = load_image_with_fallback("heart_half", "assets/HUD/heart.png")
         self.heart_empty_image = load_image_with_fallback("heart_empty", "assets/HUD/heart.png")
-        self.vial_image = load_image_with_fallback("vial_empty")
         self.gigglestone_image = load_image_with_fallback("gigglestone", "assets/rsz_golden_gigglestone.png")
         self.vial_gigglestone_image = pygame.transform.scale(self.gigglestone_image, (18, 18))
+        self.vial_size = (260, 64)
 
     def increase_score(self, points):
         self.score += points
@@ -100,22 +100,21 @@ class Score:
         self._blit_text_shadow(screen, restored_text, (restored_x, 34))
 
     def _draw_vial(self, screen):
-        vial_x = 8
-        vial_y = 94
-        screen.blit(self.vial_image, (vial_x, vial_y))
+        vial_rect = pygame.Rect(8, 94, *self.vial_size)
+        self._draw_vial_frame(screen, vial_rect)
 
         if self.total_gigglestones <= 0 or self.collected_gigglestones <= 0:
             return
 
         capacity = max(1, min(self.total_gigglestones, 6))
         collected = min(self.collected_gigglestones, capacity)
-        left_x = vial_x + 26
-        right_x = vial_x + self.vial_image.get_width() - 26
-        center_y = vial_y + self.vial_image.get_height() // 2
+        left_x = vial_rect.left + 30
+        right_x = vial_rect.right - 30
+        center_y = vial_rect.centery
 
         for index in range(collected):
             if capacity == 1:
-                stone_center_x = vial_x + self.vial_image.get_width() // 2
+                stone_center_x = vial_rect.centerx
             else:
                 progress = index / (capacity - 1)
                 stone_center_x = left_x + int((right_x - left_x) * progress)
@@ -123,6 +122,31 @@ class Score:
             stone_x = stone_center_x - self.vial_gigglestone_image.get_width() // 2
             stone_y = center_y - self.vial_gigglestone_image.get_height() // 2
             screen.blit(self.vial_gigglestone_image, (stone_x, stone_y))
+
+    def _draw_vial_frame(self, screen, rect):
+        surface = pygame.Surface(rect.size, pygame.SRCALPHA)
+        outer = surface.get_rect()
+        inner = outer.inflate(-10, -12)
+
+        pygame.draw.rect(surface, (242, 173, 205, 185), outer, border_radius=outer.height // 2)
+        pygame.draw.rect(surface, (255, 235, 247, 230), outer, 3, border_radius=outer.height // 2)
+        pygame.draw.rect(surface, (240, 199, 220, 120), inner, border_radius=inner.height // 2)
+        pygame.draw.rect(surface, (255, 248, 252, 140), inner, 2, border_radius=inner.height // 2)
+
+        left_cap = pygame.Rect(8, 14, 20, outer.height - 28)
+        right_cap = pygame.Rect(outer.width - 28, 14, 20, outer.height - 28)
+        pygame.draw.rect(surface, (244, 200, 118, 210), left_cap, border_radius=8)
+        pygame.draw.rect(surface, (244, 200, 118, 210), right_cap, border_radius=8)
+        pygame.draw.rect(surface, (134, 77, 98, 120), left_cap, 2, border_radius=8)
+        pygame.draw.rect(surface, (134, 77, 98, 120), right_cap, 2, border_radius=8)
+
+        pygame.draw.ellipse(surface, (255, 255, 255, 75), pygame.Rect(20, 10, 70, 18))
+        pygame.draw.ellipse(surface, (255, 255, 255, 35), pygame.Rect(132, 16, 84, 16))
+        pygame.draw.circle(surface, (255, 245, 250, 180), (84, 22), 2)
+        pygame.draw.circle(surface, (255, 245, 250, 160), (188, 48), 2)
+        pygame.draw.circle(surface, (255, 245, 250, 120), (222, 22), 2)
+
+        screen.blit(surface, rect.topleft)
 
     def _blit_text_shadow(self, screen, text_surface, position):
         shadow = text_surface.copy()
