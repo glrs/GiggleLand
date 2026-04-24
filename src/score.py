@@ -2,8 +2,6 @@ import math
 
 import pygame
 
-from pixel_assets import load_image_with_fallback
-
 
 class Score:
     def __init__(self, WIDTH, current_level=1):
@@ -15,11 +13,14 @@ class Score:
         self.collected_gigglestones = 0
         self.total_gigglestones = 0
 
-        self.portrait_image = load_image_with_fallback("portrait")
-        self.heart_full_image = load_image_with_fallback("heart_full", "assets/HUD/heart.png")
-        self.heart_half_image = load_image_with_fallback("heart_half", "assets/HUD/heart.png")
-        self.heart_empty_image = load_image_with_fallback("heart_empty", "assets/HUD/heart.png")
-        self.gigglestone_image = load_image_with_fallback("gigglestone", "assets/rsz_golden_gigglestone.png")
+        self.portrait_image = self._build_portrait_placeholder()
+        self.heart_full_image = pygame.transform.scale(pygame.image.load("assets/HUD/heart.png").convert_alpha(), (25, 25))
+        self.heart_half_image = self._build_half_heart(self.heart_full_image)
+        self.heart_empty_image = self._build_empty_heart(self.heart_full_image)
+        self.gigglestone_image = pygame.transform.scale(
+            pygame.image.load("assets/rsz_golden_gigglestone.png").convert_alpha(),
+            (30, 30),
+        )
         self.vial_gigglestone_image = pygame.transform.scale(self.gigglestone_image, (18, 18))
         self.vial_size = (260, 64)
 
@@ -147,6 +148,37 @@ class Score:
         pygame.draw.circle(surface, (255, 245, 250, 120), (222, 22), 2)
 
         screen.blit(surface, rect.topleft)
+
+    def _build_portrait_placeholder(self):
+        surface = pygame.Surface((56, 56), pygame.SRCALPHA)
+        frame_rect = pygame.Rect(0, 0, 56, 56)
+        inner_rect = frame_rect.inflate(-8, -8)
+
+        pygame.draw.rect(surface, (242, 173, 205, 235), frame_rect, border_radius=14)
+        pygame.draw.rect(surface, (255, 236, 246, 255), frame_rect, 3, border_radius=14)
+        pygame.draw.rect(surface, (139, 90, 121, 180), inner_rect, border_radius=11)
+        pygame.draw.circle(surface, (255, 221, 184), (28, 27), 11)
+        pygame.draw.circle(surface, (150, 87, 72), (24, 22), 4)
+        pygame.draw.circle(surface, (150, 87, 72), (32, 22), 4)
+        pygame.draw.circle(surface, (52, 37, 45), (24, 27), 2)
+        pygame.draw.circle(surface, (52, 37, 45), (32, 27), 2)
+        pygame.draw.arc(surface, (208, 96, 126), pygame.Rect(22, 28, 12, 8), 0.1, 3.0, 2)
+        return surface
+
+    def _build_half_heart(self, full_heart):
+        image = full_heart.copy()
+        cover_rect = pygame.Rect(image.get_width() // 2, 0, image.get_width() // 2, image.get_height())
+        shadow = pygame.Surface(cover_rect.size, pygame.SRCALPHA)
+        shadow.fill((66, 39, 57, 185))
+        image.blit(shadow, cover_rect.topleft)
+        return image
+
+    def _build_empty_heart(self, full_heart):
+        image = full_heart.copy()
+        tint = pygame.Surface(image.get_size(), pygame.SRCALPHA)
+        tint.fill((66, 39, 57, 195))
+        image.blit(tint, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+        return image
 
     def _blit_text_shadow(self, screen, text_surface, position):
         shadow = text_surface.copy()
