@@ -1,4 +1,5 @@
 import base64
+from collections import deque
 import io
 import math
 from pathlib import Path
@@ -214,7 +215,6 @@ class PlayerVisualController:
     def _draw_fallback_sprite(self, player):
         width, height = PLAYER_FRAME_SIZE
         surface = pygame.Surface((width, height), pygame.SRCALPHA)
-
         body_color = (255, 124, 146) if self.current_state == 'hurt' else (255, 98, 126)
         suit_color = (255, 162, 186) if self.current_state == 'crouch' else (255, 118, 150)
         face_color = (255, 227, 198)
@@ -296,6 +296,7 @@ class PlayerVisualController:
 
 def prepare_sprite_surface(image, frame_size):
     image = remove_light_backdrop(image)
+    image = remove_edge_backdrop(image)
     bounding_rect = image.get_bounding_rect(min_alpha=1)
     if bounding_rect.width <= 0 or bounding_rect.height <= 0:
         return pygame.transform.scale(image, frame_size)
@@ -322,9 +323,50 @@ def remove_light_backdrop(image):
     for x in range(width):
         for y in range(height):
             color = cleaned.get_at((x, y))
-            if min(color.r, color.g, color.b) > 225 and (max(color.r, color.g, color.b) - min(color.r, color.g, color.b)) < 18:
+            if is_light_backdrop(color):
                 cleaned.set_at((x, y), pygame.Color(255, 255, 255, 0))
     return cleaned
+
+
+def remove_edge_backdrop(image):
+    cleaned = image.copy()
+    width, height = cleaned.get_size()
+    if width == 0 or height == 0:
+        return cleaned
+
+    visited = set()
+    queue = deque()
+    for x in range(width):
+        queue.append((x, 0))
+        queue.append((x, height - 1))
+    for y in range(height):
+        queue.append((0, y))
+        queue.append((width - 1, y))
+
+    while queue:
+        x, y = queue.popleft()
+        if (x, y) in visited or x < 0 or y < 0 or x >= width or y >= height:
+            continue
+        visited.add((x, y))
+
+        color = cleaned.get_at((x, y))
+        if color.a == 0:
+            continue
+        if not is_flattened_backdrop(color):
+            continue
+
+        cleaned.set_at((x, y), pygame.Color(0, 0, 0, 0))
+        queue.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+
+    return cleaned
+
+
+def is_light_backdrop(color):
+    return min(color.r, color.g, color.b) > 225 and max(color.r, color.g, color.b) - min(color.r, color.g, color.b) < 18
+
+
+def is_flattened_backdrop(color):
+    return color.r <= 8 and color.g <= 8 and color.b <= 8
 
 
 def tint_surface(surface, color, amount):
