@@ -5,7 +5,7 @@ import sys
 # Linux PulseAudio/PipeWire-Pulse can add a large queue even when pygame uses a small mixer buffer.
 # This must be set before pygame initializes SDL audio.
 if sys.platform.startswith("linux"):
-    os.environ.setdefault("PULSE_LATENCY_MSEC", "30")
+    os.environ.setdefault("PULSE_LATENCY_MSEC", os.environ.get("GIGGLELAND_PULSE_LATENCY_MSEC", "10"))
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
