@@ -1,6 +1,7 @@
 import pygame
 
 from character_visuals import PlayerVisualController
+from sound_manager import play_sound
 
 
 class Player:
@@ -76,6 +77,7 @@ class Player:
             self.coyote_timer = 0
             self.jump_buffer_timer = 0
             self.visuals.on_jump_launch()
+            play_sound("jump")
 
         self.vertical_velocity = min(self.vertical_velocity + self.gravity_acceleration, self.max_fall_speed)
         self.x += self.horizontal_velocity
@@ -90,6 +92,7 @@ class Player:
         self.coyote_timer = self.coyote_time_frames
         if just_landed:
             self.visuals.on_landed()
+            play_sound("land")
 
     def bump_head(self, new_y):
         self.y = float(new_y)
@@ -105,17 +108,24 @@ class Player:
         self.crouching = crouching
 
     def take_damage(self, damage):
+        damage_applied = False
         if self.damage_cooldown <= 0:
             self.health -= damage
             self.damage_cooldown = 45
             self.vertical_velocity = min(self.vertical_velocity, -5)
             self.horizontal_velocity *= -0.5
             self.visuals.on_hurt()
+            damage_applied = True
 
         if self.health <= 0:
             self.lives -= 1
+            if damage_applied:
+                play_sound("life_lost")
             self.reset()
             return True
+
+        if damage_applied:
+            play_sound("hurt")
         return False
 
     def reset(self):
