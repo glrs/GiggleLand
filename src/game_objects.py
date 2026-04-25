@@ -1,5 +1,7 @@
 import pygame
 
+from sound_manager import play_sound
+
 
 class Gigglestone:
     def __init__(self, x, y, radius):
@@ -102,6 +104,7 @@ class Bully:
 
     def redeem(self):
         self.redeemed = True
+        play_sound("enemy_redeem")
 
 
 class Goal:
