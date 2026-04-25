@@ -26,6 +26,8 @@ AUDIO_BUFFER = 512
 
 `AUDIO_BUFFER` is the main latency knob. Lower values such as `256` can feel snappier but may crackle on some machines. Higher values such as `1024` or `2048` are safer but add more delay.
 
+`SoundManager` also starts a near-silent looping keepalive sound when audio initializes. This is meant to keep the OS audio stream awake so very short SFX do not pay a wake-up delay on playback.
+
 On Linux, `src/giggleland.py` sets `PULSE_LATENCY_MSEC=30` before importing pygame. This nudges PulseAudio or PipeWire-Pulse toward a smaller system-side queue.
 
 To see when the game calls each sound, run with:
