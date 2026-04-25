@@ -2,6 +2,8 @@ import math
 
 import pygame
 
+from sound_manager import play_sound
+
 
 class Score:
     def __init__(self, WIDTH, current_level=1):
@@ -30,6 +32,7 @@ class Score:
 
     def increase_score(self, points):
         self.score += points
+        play_sound("gigglestone_collect")
 
     def increase_level(self):
         self.level += 1
