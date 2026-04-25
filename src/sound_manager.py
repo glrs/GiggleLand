@@ -33,6 +33,21 @@ class SoundManager:
         self._sounds = {}
         self._missing = set()
 
+    def configure(self):
+        if pygame.mixer.get_init():
+            self._mixer_ready = True
+            return
+
+        # Smaller buffers trade a little CPU for snappier short SFX playback.
+        pygame.mixer.pre_init(44100, -16, 2, 512)
+
+    def preload(self):
+        if not self.enabled:
+            return
+
+        for sound_name in SOUND_FILES:
+            self._get_sound(sound_name)
+
     def play(self, sound_name):
         if not self.enabled:
             return
@@ -90,6 +105,14 @@ class SoundManager:
 
 
 _sound_manager = SoundManager()
+
+
+def configure_audio():
+    _sound_manager.configure()
+
+
+def preload_sounds():
+    _sound_manager.preload()
 
 
 def play_sound(sound_name):
