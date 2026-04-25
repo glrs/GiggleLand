@@ -17,10 +17,18 @@ from player import Player
 from save_data import clear_save_data, has_saved_progress, load_save_data, unlock_level
 from score import Score
 from levels import load_level
+from sound_manager import configure_audio, play_sound, preload_sounds
 
 WIDTH = 800
 HEIGHT = 600
 FPS = 60
+
+
+def initialize_pygame():
+    configure_audio()
+    if not pygame.get_init():
+        pygame.init()
+    preload_sounds()
 
 
 def clamp(value, lower, upper):
@@ -381,6 +389,7 @@ def update_bully(player, level_data):
 def player_lost(player):
     if player.y > HEIGHT + 120:
         player.lives -= 1
+        play_sound("life_lost")
         if player.lives > 0:
             player.reset()
             return False
@@ -447,8 +456,7 @@ def maybe_show_level_intro(screen, level_data, shown_level_dialogues):
 def run_game(score, level_data, player):
     global screen
 
-    if not pygame.get_init():
-        pygame.init()
+    initialize_pygame()
 
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption('GiggleLand')
@@ -537,8 +545,7 @@ def run_game(score, level_data, player):
 
 
 def main():
-    if not pygame.get_init():
-        pygame.init()
+    initialize_pygame()
 
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption('GiggleLand')
