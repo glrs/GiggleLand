@@ -138,13 +138,13 @@ class SoundManager:
             return
 
         if self._keepalive_sound is None:
-            silent_sample_count = AUDIO_FREQUENCY * KEEPALIVE_SECONDS * AUDIO_CHANNELS
-            samples = array("h", [0]) * silent_sample_count
+            sample_count = AUDIO_FREQUENCY * KEEPALIVE_SECONDS * AUDIO_CHANNELS
+            # Alternate the quietest 16-bit samples so the stream stays active without being audible.
+            samples = array("h", (1 if index % 2 == 0 else -1 for index in range(sample_count)))
             self._keepalive_sound = pygame.mixer.Sound(buffer=samples)
-            self._keepalive_sound.set_volume(0)
 
         self._keepalive_channel = self._keepalive_sound.play(loops=-1)
-        self._debug("started silent audio keepalive")
+        self._debug("started near-silent audio keepalive")
 
     def _debug(self, message):
         if DEBUG_SFX:
