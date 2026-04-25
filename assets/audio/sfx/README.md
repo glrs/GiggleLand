@@ -21,14 +21,26 @@ The mixer latency settings are in `src/sound_manager.py`:
 AUDIO_FREQUENCY = 44100
 AUDIO_SIZE = -16
 AUDIO_CHANNELS = 2
-AUDIO_BUFFER = 512
+AUDIO_BUFFER = int(os.environ.get("GIGGLELAND_AUDIO_BUFFER", "256"))
 ```
 
-`AUDIO_BUFFER` is the main latency knob. Lower values such as `256` can feel snappier but may crackle on some machines. Higher values such as `1024` or `2048` are safer but add more delay.
+`AUDIO_BUFFER` is the main pygame latency knob. The default is `256`. Lower values such as `128` can feel snappier but may crackle on some machines. Higher values such as `512`, `1024`, or `2048` are safer but add more delay.
+
+You can test a different buffer without editing code:
+
+```bash
+GIGGLELAND_AUDIO_BUFFER=512 python src/giggleland.py
+GIGGLELAND_AUDIO_BUFFER=128 python src/giggleland.py
+```
 
 `SoundManager` also starts a near-silent looping keepalive sound when audio initializes. This is meant to keep the OS audio stream awake so very short SFX do not pay a wake-up delay on playback.
 
-On Linux, `src/giggleland.py` sets `PULSE_LATENCY_MSEC=30` before importing pygame. This nudges PulseAudio or PipeWire-Pulse toward a smaller system-side queue.
+On Linux, `src/giggleland.py` sets `PULSE_LATENCY_MSEC=10` before importing pygame. This nudges PulseAudio or PipeWire-Pulse toward a smaller system-side queue. You can override it without editing code:
+
+```bash
+GIGGLELAND_PULSE_LATENCY_MSEC=30 python src/giggleland.py
+GIGGLELAND_PULSE_LATENCY_MSEC=5 python src/giggleland.py
+```
 
 To see when the game calls each sound, run with:
 
