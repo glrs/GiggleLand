@@ -26,10 +26,19 @@ AUDIO_BUFFER = 512
 
 `AUDIO_BUFFER` is the main latency knob. Lower values such as `256` can feel snappier but may crackle on some machines. Higher values such as `1024` or `2048` are safer but add more delay.
 
+On Linux, `src/giggleland.py` sets `PULSE_LATENCY_MSEC=30` before importing pygame. This nudges PulseAudio or PipeWire-Pulse toward a smaller system-side queue.
+
 To see when the game calls each sound, run with:
 
 ```bash
 GIGGLELAND_SFX_DEBUG=1 python src/giggleland.py
 ```
 
-If the `[sfx] play ...` line prints immediately but the sound is still late, the delay is probably coming from the OS/SDL audio backend rather than the game event timing. If the print itself appears late, the relevant `play_sound(...)` call should be moved earlier in the gameplay code.
+If the `[sfx] play ...` line prints immediately but the sound is still late, the delay is probably coming from the OS/SDL audio backend rather than the game event timing. You can test alternate SDL backends from the terminal:
+
+```bash
+SDL_AUDIODRIVER=pipewire python src/giggleland.py
+SDL_AUDIODRIVER=alsa python src/giggleland.py
+```
+
+If one of those is much snappier, the gameplay code is firing on time and the default SDL audio backend is the source of the lag. If the debug print itself appears late, the relevant `play_sound(...)` call should be moved earlier in the gameplay code.
