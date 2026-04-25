@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pygame
@@ -5,6 +6,11 @@ import pygame
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SFX_DIR = REPO_ROOT / "assets" / "audio" / "sfx"
+AUDIO_FREQUENCY = 44100
+AUDIO_SIZE = -16
+AUDIO_CHANNELS = 2
+AUDIO_BUFFER = 512
+DEBUG_SFX = os.environ.get("GIGGLELAND_SFX_DEBUG") == "1"
 
 SOUND_FILES = {
     "jump": "jump.ogg",
@@ -36,10 +42,14 @@ class SoundManager:
     def configure(self):
         if pygame.mixer.get_init():
             self._mixer_ready = True
+            self._debug(f"mixer already initialized: {pygame.mixer.get_init()}")
             return
 
-        # Smaller buffers trade a little CPU for snappier short SFX playback.
-        pygame.mixer.pre_init(44100, -16, 2, 512)
+        # Open the mixer before pygame.init() can choose higher-latency defaults.
+        pygame.mixer.pre_init(AUDIO_FREQUENCY, AUDIO_SIZE, AUDIO_CHANNELS, AUDIO_BUFFER)
+        if self._ensure_mixer_ready():
+            pygame.mixer.set_num_channels(16)
+            self._debug(f"mixer initialized: {pygame.mixer.get_init()}, requested buffer={AUDIO_BUFFER}")
 
     def preload(self):
         if not self.enabled:
@@ -47,6 +57,7 @@ class SoundManager:
 
         for sound_name in SOUND_FILES:
             self._get_sound(sound_name)
+        self._debug(f"preloaded sounds: {sorted(self._sounds)}")
 
     def play(self, sound_name):
         if not self.enabled:
@@ -56,6 +67,7 @@ class SoundManager:
         if sound is None:
             return
 
+        self._debug(f"play {sound_name}: tick={pygame.time.get_ticks()}ms length={sound.get_length():.3f}s")
         sound.play()
 
     def _get_sound(self, sound_name):
@@ -75,12 +87,14 @@ class SoundManager:
         sound_path = self.sfx_dir / filename
         if not sound_path.exists():
             self._missing.add(sound_name)
+            self._debug(f"missing sound: {sound_path}")
             return None
 
         try:
             sound = pygame.mixer.Sound(str(sound_path))
-        except pygame.error:
+        except pygame.error as error:
             self._missing.add(sound_name)
+            self._debug(f"failed loading {sound_path}: {error}")
             return None
 
         sound.set_volume(SOUND_VOLUMES.get(sound_name, 0.5))
@@ -95,13 +109,23 @@ class SoundManager:
             return True
 
         try:
-            pygame.mixer.init()
-        except pygame.error:
+            pygame.mixer.init(
+                frequency=AUDIO_FREQUENCY,
+                size=AUDIO_SIZE,
+                channels=AUDIO_CHANNELS,
+                buffer=AUDIO_BUFFER,
+            )
+        except pygame.error as error:
             self.enabled = False
+            self._debug(f"audio disabled: {error}")
             return False
 
         self._mixer_ready = True
         return True
+
+    def _debug(self, message):
+        if DEBUG_SFX:
+            print(f"[sfx] {message}")
 
 
 _sound_manager = SoundManager()
