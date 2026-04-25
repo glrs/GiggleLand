@@ -1,4 +1,5 @@
 import os
+from array import array
 from pathlib import Path
 
 import pygame
@@ -10,6 +11,7 @@ AUDIO_FREQUENCY = 44100
 AUDIO_SIZE = -16
 AUDIO_CHANNELS = 2
 AUDIO_BUFFER = 512
+KEEPALIVE_SECONDS = 1
 DEBUG_SFX = os.environ.get("GIGGLELAND_SFX_DEBUG") == "1"
 
 SOUND_FILES = {
@@ -38,23 +40,28 @@ class SoundManager:
         self._mixer_ready = False
         self._sounds = {}
         self._missing = set()
+        self._keepalive_sound = None
+        self._keepalive_channel = None
 
     def configure(self):
         if pygame.mixer.get_init():
             self._mixer_ready = True
             self._debug(f"mixer already initialized: {pygame.mixer.get_init()}")
+            self._start_keepalive()
             return
 
         # Open the mixer before pygame.init() can choose higher-latency defaults.
         pygame.mixer.pre_init(AUDIO_FREQUENCY, AUDIO_SIZE, AUDIO_CHANNELS, AUDIO_BUFFER)
         if self._ensure_mixer_ready():
             pygame.mixer.set_num_channels(16)
+            self._start_keepalive()
             self._debug(f"mixer initialized: {pygame.mixer.get_init()}, requested buffer={AUDIO_BUFFER}")
 
     def preload(self):
         if not self.enabled:
             return
 
+        self._start_keepalive()
         for sound_name in SOUND_FILES:
             self._get_sound(sound_name)
         self._debug(f"preloaded sounds: {sorted(self._sounds)}")
@@ -67,6 +74,7 @@ class SoundManager:
         if sound is None:
             return
 
+        self._start_keepalive()
         self._debug(f"play {sound_name}: tick={pygame.time.get_ticks()}ms length={sound.get_length():.3f}s")
         sound.play()
 
@@ -122,6 +130,21 @@ class SoundManager:
 
         self._mixer_ready = True
         return True
+
+    def _start_keepalive(self):
+        if not self._mixer_ready or not self.enabled:
+            return
+        if self._keepalive_channel is not None and self._keepalive_channel.get_busy():
+            return
+
+        if self._keepalive_sound is None:
+            silent_sample_count = AUDIO_FREQUENCY * KEEPALIVE_SECONDS * AUDIO_CHANNELS
+            samples = array("h", [0]) * silent_sample_count
+            self._keepalive_sound = pygame.mixer.Sound(buffer=samples)
+            self._keepalive_sound.set_volume(0)
+
+        self._keepalive_channel = self._keepalive_sound.play(loops=-1)
+        self._debug("started silent audio keepalive")
 
     def _debug(self, message):
         if DEBUG_SFX:
