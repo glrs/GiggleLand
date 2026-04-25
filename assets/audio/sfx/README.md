@@ -13,12 +13,23 @@ The game loads these files through `src/sound_manager.py`. Missing files are ign
 
 ## Timing notes
 
-Short SFX should start immediately in the source file. If a sound still feels late after preloading, check the OGG for leading silence and trim it in an audio editor before changing game code.
+Short SFX should start immediately in the source file. If a sound still feels late after preloading and explicit mixer initialization, check whether the delay is in the event hook or in the system audio path.
 
-The mixer latency knob is in `src/sound_manager.py`:
+The mixer latency settings are in `src/sound_manager.py`:
 
 ```python
-pygame.mixer.pre_init(44100, -16, 2, 512)
+AUDIO_FREQUENCY = 44100
+AUDIO_SIZE = -16
+AUDIO_CHANNELS = 2
+AUDIO_BUFFER = 512
 ```
 
-The final value is the audio buffer. Lower values such as `256` can feel snappier but may crackle on some machines. Higher values such as `1024` or `2048` are safer but add more delay.
+`AUDIO_BUFFER` is the main latency knob. Lower values such as `256` can feel snappier but may crackle on some machines. Higher values such as `1024` or `2048` are safer but add more delay.
+
+To see when the game calls each sound, run with:
+
+```bash
+GIGGLELAND_SFX_DEBUG=1 python src/giggleland.py
+```
+
+If the `[sfx] play ...` line prints immediately but the sound is still late, the delay is probably coming from the OS/SDL audio backend rather than the game event timing. If the print itself appears late, the relevant `play_sound(...)` call should be moved earlier in the gameplay code.
