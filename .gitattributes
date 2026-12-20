@@ -1,0 +1,7 @@
+# The browser build embeds these sources verbatim.
+/shell.html text eol=lf
+/js/*.js text eol=lf
+/audio/samples.js text eol=lf linguist-generated=true
+/fonts/OFL.txt text eol=lf
+/LICENSE text eol=lf
+/index.html -diff -text linguist-generated=true
