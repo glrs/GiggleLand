@@ -1,10 +1,12 @@
 # GiggleLand
 
-**[Offline game](index.html)** · **[Gameplay trailer](trailer.mp4)** · **[Original Pygame guide](PYGAME.md)**
-
-Download `index.html` and open it in a recent desktop browser. You can copy that one file anywhere. It contains the entire game, all the art, the typeface, sound samples and music. Audio starts with your first click, tap or keypress.
+**[Offline game](index.html)** · **[Download trailer (MP4)](trailer.mp4)** · **[Original Pygame guide](PYGAME.md)**
 
 Dr. Gloom trapped the laughter of GiggleLand inside magical stones. Help Giggle restore four places and find out why the Doctor wanted silence in the first place.
+
+https://github.com/user-attachments/assets/8d3f844e-2239-46a5-ade4-ab2aa684d7a9
+
+Download `index.html` and open it in a recent desktop browser. You can copy that one file anywhere. It contains the entire game, all the art, the typeface, sound samples and music. Audio starts with your first click, tap or keypress.
 
 ## How to play
 
