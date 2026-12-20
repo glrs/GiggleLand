@@ -1,99 +1,67 @@
 # GiggleLand
 
-GiggleLand is a whimsical 2D platformer prototype built with Python and Pygame.
+**[Offline game](index.html)** · **[Gameplay trailer](trailer.mp4)** · **[Original Pygame guide](PYGAME.md)**
 
-## Story
+Download `index.html` and open it in a recent desktop browser. You can copy that one file anywhere. It contains the entire game, all the art, the typeface, sound samples and music. Audio starts with your first click, tap or keypress.
 
-Dr. Gloom trapped the world's happiness and laughter inside magical stones called Gigglestones and scattered them across the land. With joy sealed away, the world became gloomy, dull, and lifeless.
+Dr. Gloom trapped the laughter of GiggleLand inside magical stones. Help Giggle restore four places and find out why the Doctor wanted silence in the first place.
 
-The player's job is not to destroy the world around them, but to restore it. By collecting Gigglestones and releasing the happiness stored inside them, the player slowly brings color, warmth, and silliness back to GiggleLand.
+## How to play
 
-## Current Project Status
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Move | Left and right arrows or A and D | Direction buttons |
+| Crouch | Down arrow or S | — |
+| Jump | Space, Up, W or Z | Up button |
+| Share a laugh | X or Shift | Heart button |
+| Choose or advance | Enter or Space | Tap |
+| Skip dialogue, go back or pause | Escape | Pause button during play |
+| Toggle sound | M | Speaker on the title or pause screen |
+| Toggle full screen | F outside the Music Box | Expand button when supported |
 
-This repository now contains a stronger early vertical slice with:
+Hold jump to go higher. **Laugh near the top of a jump** for one extra boost before you land. The same move turns storm clouds friendly for a few seconds. Jump through ledges from below, ride winged platforms and step on a spring to launch.
 
-- smoother player movement with buffered jumps, coyote time, gentler acceleration, and invulnerability flicker feedback
-- sprite-ready player animation states for `idle`, `run`, `jump`, `fall`, `crouch`, and `hurt`
-- procedural jump stretch, landing squash, crouch compression, and hurt wobble while final art is still in progress
-- platform, spike, Gigglestone, bully, and goal interactions
-- cleaner start, dialogue, game-over, and chapter-complete presentation with wrapped story text
-- horizontal and vertical scrolling
-- a HUD with Gigglestone, heart, health bar, and joy-restoration progress
-- themed Candy Forest, Dancing Beach, and Melody Metropolis chapter art instead of placeholder debug rectangles
-- brighter restoration ambience as the world heals during each chapter
-- lightweight save support so unlocked chapters can be continued later
-- a themed Candy Forest chapter with a redeemable Dr. Gloom helper encounter
-- a playful Dancing Beach follow-up level with its own intro beat
-- a musical-city finale with keyboard platforms, speaker-garden scenery, and a second redeemable helper encounter
+Find all six Gigglestones in each chapter. Get close to your new friend or share a laugh in their direction. A glowing gate takes you onward. At the clocktower, listen to the Doctor and calm the clouds around him.
 
-The project is still an early foundation rather than a finished game, but it now expresses the tone and direction of GiggleLand much more clearly.
+| Chapter | Who you'll meet | What to listen for |
+| --- | --- | --- |
+| Candy Forest | Grumble Kid | A swinging tune in the sugar pines |
+| Dancing Beach | Hermit Sid | A bossa rhythm under the waves |
+| Melody Metropolis | Mope Maestro | Rooftops that play notes when you land |
+| Gloom’s Clocktower | Dr. Gloom | A ticking waltz and two squeaky boots |
 
-## Run Locally
+### Stars and songs
 
-Run the game from the repository root so the relative asset paths resolve correctly.
+Three optional stars are tucked away in every chapter. Finish the chapter to bank them. Finding all three, even across separate clears, unlocks that chapter's tune in **Chapters → Music Box**. Finishing the story unlocks the finale. Choose a song with the left and right arrows, switch between the two arrangements, and play along with **A S D F G H J K** or tap the piano. Try playing two notes together.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python src/giggleland.py
+### Progress
+
+Flags restore your hearts. If you fall or run out of hearts, you keep the collectibles and return to the last flag. Continue resumes from a flag or the beginning of the chapter. The final storm starts over if you leave mid-encounter. You can replay any unlocked chapter. Restart Chapter on the pause screen clears that attempt while keeping finished stars and best times.
+
+Saves use the browser's local storage. Keep using the same browser profile and file location. Moving the file or clearing site data can hide or erase a save. If storage is unavailable, the pause screen says “Session only”. This edition uses its own saves, separate from the Python game's save_data.json.
+
+## Development
+
+This is a browser rewrite based on the [original Pygame story and prototype](PYGAME.md). It keeps the first three locations, Gigglestones and the redemption mechanic. Hermit Sid, the clocktower finale, the laugh boost and the playable Music Box are additions to this edition.
+
+Use a recent Node.js release to rebuild the single file. The build and simulation tests use only Node's built-in libraries.
+
+```sh
+node build.mjs
+node tests/playthrough.cjs
+node tests/recovery.cjs
 ```
 
-On Windows PowerShell, activate the virtual environment with:
+The playthrough drives the 120 Hz movement simulation with recorded button presses. The recovery tests cover missed jumps, save reconstruction, gate locks, damage and dialogue ordering. With Playwright and Google Chrome available, `node tests/browser.cjs` also runs the bundled file, tests keyboard and touch input, finishes the campaign, plays the Music Box and checks persistence after reload.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+- Edit `shell.html`, `js/` and the assets, then rebuild. Changes made directly to the generated `index.html` are overwritten.
+- `chapters.js` contains the dialogue, platform layouts, tip triggers, collectibles and hazards. `stage.js` runs the simulation in 480 × 270 world coordinates.
+- `game.js` manages scenes, input and persistence. `ui.js` draws menus, touch controls and the HUD.
+- `art.js`, `world.js`, `terrain.js` and `magic.js` handle sprite sheets, lighting, scenery, actors, checkpoints and effects.
+- `audio.js` contains the original Web Audio score and synthesized effects. To change the six OGG samples, replace them in `audio/` and run `python3 audio/pack.py` before rebuilding.
 
-## Save Progress
+## Credits and source art
 
-GiggleLand now writes a small `save_data.json` file in the repository root.
+The player poses, hearts, portrait and Gigglestones come from the supplied local art sheets. The title, chapter panoramas and eight friend poses were generated with the built-in image tool. The [art notes](art/README.md) include all prompts and asset names.
 
-- finishing a chapter unlocks the next one for future runs
-- the title screen offers `Continue` when a later chapter has been unlocked
-- pressing `N` on the title screen starts fresh from Chapter 1 and clears saved progress
-
-## Sprite Pipeline
-
-Player sprites can now be added incrementally under `assets/sprites/player/`.
-
-- supported states are `idle`, `run`, `jump`, `fall`, `crouch`, and `hurt`
-- each state can use either a single file like `jump.png` or numbered frames like `run_0.png`, `run_1.png`, and `run_2.png`
-- if a state does not have art yet, the game falls back to its built-in procedural animation for that state
-
-See `assets/sprites/README.md` for the current folder and naming convention.
-
-## Project Structure
-
-- `src/giggleland.py`: main game loop, chapter flow, themed drawing, dialogue hooks, save integration, and gameplay rules
-- `src/player.py`: player state, motion tuning, and sprite-ready animation hooks
-- `src/character_visuals.py`: optional sprite loading, animation-state selection, and fallback player visuals
-- `src/game_objects.py`: Gigglestones, spikes, bully encounter logic, and the goal gate
-- `src/game_platform.py`: themed platform data and drawing
-- `src/save_data.py`: lightweight JSON save helpers for unlocked chapter progress
-- `src/score.py`: HUD rendering and restoration counters
-- `src/levels.py`: dynamic level loading and reset logic
-- `src/ui_screens.py`: start, dialogue, game-over, and level-complete screens
-- `levels/`: level definitions and chapter data
-- `assets/`: game art and HUD art
-
-## Near-Term Roadmap
-
-1. Design and integrate the first real protagonist sprite sheet.
-2. Expand Dr. Gloom's helpers into more distinct miniboss personalities and visuals.
-3. Build more themed chapters beyond Melody Metropolis.
-4. Add more bespoke art for hazards, gates, and environmental storytelling props.
-5. Deepen the restoration system so each chapter transforms more dramatically.
-6. Add optional progression modes later, such as chapter-select or a stricter old-school restart style.
-
-## Current Vertical Slice
-
-The current playable direction centers on a simple restoration loop:
-
-- enter a gloomy themed area
-- learn what the area lost through a short story beat
-- recover scattered Gigglestones
-- use that restored joy to redeem a gloomy helper or unlock the path forward
-- finish the chapter with the world visibly brighter than before
-
-That loop gives GiggleLand a real identity and is the right foundation for building future chapters beyond the candy, beach, and musical-city zones.
+The local interface samples come from [Kenney Interface Sounds](audio/Kenney-CC0.txt) under CC0. Jersey 10 is distributed under the [SIL Open Font License](fonts/OFL.txt).

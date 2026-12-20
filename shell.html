@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#201129">
+<title>GiggleLand</title>
+<link rel="icon" href="data:,">
+<!--
+GiggleLand. Sound samples by Kenney (CC0). Game and Jersey 10 font licenses follow.
+/*LICENSE*/
+-->
+<style>
+@font-face { font-family: Jersey; src: url("FONT_DATA") format("truetype"); }
+* { box-sizing:border-box; touch-action:none; user-select:none; -webkit-user-select:none; }
+body { margin:0; background:#1c1029; overflow:hidden; }
+main { position:fixed; inset:0; display:grid; place-items:center; background:#1c1029; }
+canvas { display:block; width:min(100vw,177.7777778vh); height:auto; aspect-ratio:16/9; outline:none; -webkit-tap-highlight-color:transparent; }
+#status { position:absolute; color:#ffeba8; font:clamp(22px,5vw,52px) Jersey,monospace; text-align:center; }
+#status:empty {display:none}
+#accessible {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+@media (orientation:portrait) {
+  #turn {display:block;position:absolute;top:calc(50% + 33vw);font:clamp(18px,5vw,30px) Jersey,monospace;color:#ffe9bb;}
+}
+@media (orientation:landscape) { #turn {display:none} }
+</style>
+</head>
+<body>
+<main id="cabinet">
+  <canvas width="1440" height="810" id="screen" tabindex="0" aria-label="GiggleLand. Use arrows to move, space to jump and X to share a laugh. Enter selects. Escape pauses."></canvas>
+  <div id="status">Waking up GiggleLand…</div>
+  <div id="turn">Turn sideways for a bigger view</div>
+  <div id="accessible" aria-live="polite"></div>
+</main>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
